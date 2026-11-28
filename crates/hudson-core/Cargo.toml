@@ -1,0 +1,12 @@
+[package]
+name = "hudson-core"
+description = "Hudson's layout model: the pane tree an agent arranges, its mutations and the rules a host sets on it. Pure: no I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
