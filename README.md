@@ -20,6 +20,9 @@ Not built yet: declarative layouts and placement into named regions, the
 content vocabulary (what a pane can show), reading back what a renderer
 actually drew, asking a person a question, and the renderers themselves.
 
+[docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
+is the how, with what is built, what is designed and the roadmap.
+
 ## Ideas
 
 - **Host**: the program that runs agents' sessions and owns the surfaces.
