@@ -1,0 +1,42 @@
+# Hudson — project notes for Claude Code
+
+Hudson is a display layer that agents can work with. See `README.md`.
+
+## Layout
+
+```
+crates/hudson-core/     The core. Pure: no I/O, threads or clock.
+  src/tree.rs           Tree (the pane tree), Direction, Position, the mutations
+  src/rules.rs          Rules, Author, Error, the checked change of layout, PaneDiff
+  tests/tree.rs         The tree and every mutation as a test, through the public API
+  tests/rules.rs        Every rule as a test, through the public API
+```
+
+## Rules
+
+- **`hudson-core` stays pure.** No file, network, thread, async runtime or
+  clock. A function reads a tree and answers with a tree or an error; the
+  host stores, persists and broadcasts.
+- **Generic vocabulary only.** Host, surface, pane, anchor, region, rules,
+  renderer. No host's own words for these (its product names, what it calls
+  a surface or which panes it protects) in code, comments or docs. A host
+  maps its names on at its edge.
+- **The serialised tree is a contract.** Hosts store it and renderers decode
+  it. Changes are additive, with `#[serde(default)]` and
+  `skip_serializing_if`; `wire_shape_is_stable` pins the shape.
+- **Determinism.** The same calls build the same tree, byte for byte. No
+  hash-order iteration reaches a result.
+- **A refused change changes nothing.** Checks run before any mutation, or
+  on a copy.
+- **Behaviour changes come with a test** in `tests/`, named as a sentence
+  stating the rule.
+- **Nothing private in this repository.** It is public: no organisation,
+  host, repository or person names from any deployment.
+
+## Checks
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
