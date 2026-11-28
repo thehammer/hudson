@@ -10,6 +10,8 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   src/rules.rs          Rules, Author, Error, the checked change of layout, PaneDiff
   tests/tree.rs         The tree and every mutation as a test, through the public API
   tests/rules.rs        Every rule as a test, through the public API
+docs/vision.md          Why: a display agents can work with
+docs/design.md          How: what is built, what is designed, the roadmap
 ```
 
 ## Rules
@@ -30,6 +32,8 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   on a copy.
 - **Behaviour changes come with a test** in `tests/`, named as a sentence
   stating the rule.
+- **Docs say what is built.** `docs/design.md` marks every piece Built or
+  Designed; update its table and roadmap in the change that moves one.
 - **Nothing private in this repository.** It is public: no organisation,
   host, repository or person names from any deployment.
 
