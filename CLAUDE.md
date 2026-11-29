@@ -9,10 +9,12 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   src/tree.rs           Tree (the pane tree), Direction, Position, the mutations
   src/rules.rs          Rules, Author, Error, the checked change of layout, PaneDiff
   src/layout.rs         LayoutNode: a layout as written by hand, and its tree
+  src/observe.rs        Reports: what renderers drew, compared with the tree
   src/placement.rs      PlacementRules, View, ViewState, place, Placement, focus order
   tests/tree.rs         The tree and every mutation as a test, through the public API
   tests/rules.rs        Every rule as a test, through the public API
   tests/layout.rs       Hand-written layouts, through the public API
+  tests/observe.rs      Renderer reports and agreement, through the public API
   tests/placement.rs    Every placement guarantee as a test, with a toy host
   tests/fixtures.rs     Runs fixtures/ through the core; HUDSON_BLESS=1 regenerates
 fixtures/               The contract for other implementations, as JSON (README.md)
