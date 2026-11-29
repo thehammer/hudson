@@ -15,9 +15,11 @@
 //! * [`tree`]: the pane tree ([`Tree`]) and its mutations.
 //! * [`rules`]: what must stay true of a surface ([`Rules`]) and the checked
 //!   changes of layout.
+//! * [`layout`]: layouts as written by hand ([`layout::LayoutNode`]).
 //! * [`placement`]: where a view lands when an agent says "show this"
 //!   ([`placement::place`]).
 
+pub mod layout;
 pub mod placement;
 pub mod rules;
 pub mod tree;

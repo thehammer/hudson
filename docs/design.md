@@ -44,7 +44,7 @@ flowchart TB
 | Checked change of layout (`Rules::apply`), whole tree or ratio map | Built (`hudson-core::rules`) |
 | Region operations on the tree: find, build, replace, remove, insert beside | Built (`hudson-core::tree`) |
 | Placement into named regions (`place`), its rules as data, applying a placement | Built (`hudson-core::placement`) |
-| Named layouts: a whole layout written as data | Designed |
+| Layouts written by hand (`LayoutNode`), converted to a tree | Built (`hudson-core::layout`) |
 | Content vocabulary: what a pane can show | Designed |
 | Observe: what a renderer drew, read back by the agent | Designed |
 | Ask: a decision put to a person | Designed |
@@ -221,10 +221,32 @@ Focus order is the one thing that is not derivable. `touch_focus` and
 `seed_focus` keep it as a plain list a host holds in memory; a host that
 loses it evicts in tab order.
 
-## Named layouts (designed)
+## Layouts written by hand
 
-A whole layout written as data, with the panes it needs and what feeds each,
-applied in one call.
+The stored tree is exact but unpleasant to write. `layout::LayoutNode` is the
+same structure as a person or an agent writes it in a data file: no `kind`
+tags, tabs as `(pane, label)` pairs, and the tab in front named by its pane,
+so reordering the tabs cannot silently change which one shows.
+
+```yaml
+direction: vertical
+ratios: [0.6, 0.4]
+children:
+  - region: detail
+    active: board
+    tabs:
+      - { pane: board, label: Board }
+  - pane: main
+```
+
+`LayoutNode::to_tree` converts it and checks nothing; the host checks the
+result against its `Rules` like any other layout. `has_tab` lets a host
+refuse a layout that would put its anchor behind a tab with an error of its
+own, before any tree is built.
+
+A **named layout** is a host's own wrapper around this node: a name, the
+tree, and whatever else its layouts carry, such as what feeds each pane.
+That wrapper stays with the host until the content vocabulary exists.
 
 ## Content (designed)
 
@@ -302,7 +324,7 @@ content stays opaque live with the renderers.
 ## Roadmap
 
 1. **The layout model.** The tree, its mutations and the rules. Done.
-2. **Placement into regions.** Done. Named layouts follow.
+2. **Placement into regions, and layouts written by hand.** Done.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
    makes from it, with fixtures shared with the Rust core.
 4. **The first renderer components:** split and tab containers.
