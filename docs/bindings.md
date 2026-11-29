@@ -116,10 +116,24 @@ swift/Tests/HudsonTests/       Reads ../../fixtures
   enforces "Foundation only" mechanically: a macOS build would accept an
   `import os` or `import SwiftUI`.
 
-Renderer components (the containers that draw splits and tabs) are a later
-step and a separate target. They are where a UI framework, design tokens
-and the translucent-chrome surface come in; the binding stays free of all
-three.
+## The SwiftUI target
+
+`HudsonSwiftUI` is a second library product and a separate target. It draws a
+`RegionNode` (what `layoutPlan` returns at regular width): `RegionContainer`
+for splits, tabbed regions and leaves, and `TabStrip`, public on its own for a
+host's compact presentation. It is generic over the pane's view, takes the
+host's per-region state as closures (`RegionSelection`), and gets its look
+from a `ContainerStyle` read from the environment. Every size comes from the
+node's shares through `SplitExtents`, which lives in the `Hudson` target so
+Linux tests the arithmetic.
+
+The package manifest declares `HudsonSwiftUI` and its tests only on macOS, so
+a Linux build does not see them. CI builds the target for the iOS Simulator
+with `xcodebuild`.
+
+The rule that keeps the layers apart: the `Hudson` target never imports a UI
+framework. A UI framework, design tokens and the translucent-chrome surface
+belong to renderer targets; the binding stays free of all three.
 
 ## When a binding and the core disagree
 

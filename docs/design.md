@@ -54,8 +54,11 @@ flowchart TB
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
 | Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
 | Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan, render plan, split ratios: divider positions, persistence policy, application audit) | Built (`swift/Sources/Hudson/`) |
+| Split and tab containers (SwiftUI) and their style: system values by default, a host-supplied `ContainerStyle` | Built (`swift/Sources/HudsonSwiftUI/`) |
+| The translucency rule: chrome may be translucent, content stays opaque | Built (`ContainerStyle`, asserted in DEBUG) |
+| Split and tab containers (AppKit) | Designed |
+| Design tokens: the full vocabulary (colour, type, spacing, radius, motion) | Designed |
 | Swift binding, a host's binding. Bindings for other languages | Designed |
-| Renderers and design tokens | Designed |
 
 ## Concepts
 
@@ -365,10 +368,16 @@ the stored tree and the pure layout decisions, is built.
 [bindings.md](bindings.md) says what a binding must do and how the Swift one
 is built.
 
-Renderers come after the bindings: the containers that draw a tree (splits
-and tabs), then the component vocabulary. Design tokens (colour, type,
-spacing, radius, motion) and the rule that chrome may be translucent while
-content stays opaque live with the renderers.
+The first renderer is built: `HudsonSwiftUI` draws a layout plan's regions in
+SwiftUI (split and tab containers), and takes its look from a `ContainerStyle`
+whose defaults are the platform's system values. The AppKit containers and the
+full token vocabulary (colour, type, spacing, radius, motion) are designed, not
+built; the component vocabulary comes after them.
+
+The rule that chrome may be translucent while content stays opaque is built:
+`ContainerStyle.chromeBackground` accepts any shape style, and
+`contentBackground` accepts only an opaque colour (asserted in DEBUG). Both
+default to `nil`, so no translucent chrome is on by default.
 
 ## Decisions
 
@@ -393,8 +402,9 @@ content stays opaque live with the renderers.
    and tab plans, the render plan, and the split ratio arithmetic: divider
    positions, whether to persist ratios, whether they landed). The layout decisions are covered by the package's own
    tests, not by fixtures. A host's binding is not built.
-4. **The first renderer components:** split and tab containers. Their pure
-   decisions are already built (step 3); the views that draw them are not.
+4. **The first renderer components:** split and tab containers. The SwiftUI
+   containers and their style are done (`HudsonSwiftUI`). The AppKit
+   containers and the full token vocabulary are designed, not built.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
    of observe (what each renderer drew) and the bookkeeping of ask are done.

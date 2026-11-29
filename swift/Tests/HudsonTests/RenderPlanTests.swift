@@ -183,11 +183,44 @@ final class RenderPlanRegionPathTests: XCTestCase {
             let tree = try JSONDecoder().decode(Tree.self, from: JSONSerialization.data(withJSONObject: json))
             let plan = PaneRenderPlan.build(from: tree)
 
-            var planned = Set(plan.leafPaths.keys.filter { !($0.split(separator: ".").last?.hasPrefix("tab") ?? false) })
+            // `leafPaths` names every leaf; `LayoutRegions` names regions, and a
+            // leaf that is a direct child of a tabs node is not a region of its
+            // own: the tabs node hosts it. So the leaves whose last segment is
+            // `tab<n>` are held out of the comparison here, and checked
+            // separately below against the tabs nodes that host them.
+            func isTabChild(_ path: String) -> Bool {
+                path.split(separator: ".").last?.hasPrefix("tab") ?? false
+            }
+            var planned = Set(plan.leafPaths.keys.filter { !isTabChild($0) })
             planned.formUnion(plan.tabsNodes.map(\.path))
             planned.insert(RegionPath.root)
 
             XCTAssertEqual(planned, LayoutRegions.allPaths(in: tree), name)
+
+            // The held-out leaves: each is a tab child of a tabs node that is a
+            // region, and sits at its own index in that node's `paneIds`. (A tab
+            // child that is itself a split or a tabs node has no `tab<n>` leaf
+            // and is not covered here.)
+            let regions = LayoutRegions.allPaths(in: tree)
+            let tabChildLeaves = plan.leafPaths.filter { isTabChild($0.key) }
+            for (path, paneId) in tabChildLeaves {
+                let host = String(path[..<path.lastIndex(of: ".")!])
+                XCTAssertTrue(regions.contains(host), "\(name): \(path) has no hosting region")
+                let node = try XCTUnwrap(plan.tabsNodes.first { $0.path == host }, name)
+                let index = try XCTUnwrap(Int(path[path.index(after: path.lastIndex(of: ".")!)...].dropFirst(3)), path)
+                XCTAssertTrue(node.paneIds.indices.contains(index), "\(name): \(path) is past the node's tabs")
+                if node.paneIds.indices.contains(index) {
+                    XCTAssertEqual(node.paneIds[index], paneId, "\(name): \(path)")
+                }
+            }
+
+            // `splitPaths` is not compared with `LayoutRegions`: a split hosts
+            // no panes and holds no state, so it is never a region. The two
+            // describe different sets, and agree only in that no split other
+            // than the root is a region.
+            for split in plan.splitPaths where split != RegionPath.root {
+                XCTAssertFalse(regions.contains(split), "\(name): split \(split) is a region")
+            }
             XCTAssertEqual(plan.paneIds, Set(tree.paneIds), name)
         }
     }

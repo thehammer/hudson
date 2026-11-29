@@ -30,6 +30,8 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+      - name: Build HudsonSwiftUI for iOS Simulator
+        run: xcodebuild -scheme HudsonSwiftUI -destination 'generic/platform=iOS Simulator' build
   swift-linux:
     # Foundation only, enforced: a Linux build rejects Apple-only imports
     # (`os`, `SwiftUI`) that a macOS build would accept.
