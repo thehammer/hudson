@@ -7,7 +7,7 @@ else. Hudson makes the display a tool they both hold: the agent arranges it,
 fills it and reads it back, and the person looks, points and answers.
 
 This document is the why. [design.md](design.md) is the how, and says what is
-built.
+built. [prior-art.md](prior-art.md) is what else exists.
 
 ## The screen belongs to the application
 
