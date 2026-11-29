@@ -46,7 +46,8 @@ flowchart TB
 | Placement into named regions (`place`), its rules as data, applying a placement | Built (`hudson-core::placement`) |
 | Layouts written by hand (`LayoutNode`), converted to a tree | Built (`hudson-core::layout`) |
 | Content vocabulary: what a pane can show | Designed |
-| Observe: what a renderer drew, read back by the agent | Designed |
+| Observe: what each renderer reports it drew, compared with the tree | Built (`hudson-core::observe`) |
+| Observe: reading back what a pane shows, with sensitive text withheld | Designed |
 | Ask: a decision put to a person | Designed |
 | Surface profiles: input, size, role, audience | Designed |
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
@@ -264,18 +265,32 @@ What a pane shows is separate from where it is. The design has three parts.
   host's own renderer draws them, and media flows directly, not through
   Hudson.
 
-## Observe (designed)
+## Observe
 
-An agent needs to know what is actually on screen.
+An agent needs to know what is actually on screen. A host knows the tree it
+told its renderers to build; it does not know what any of them painted, and
+accepting a change is not the same as the change being on screen.
 
-- **Structure, not pixels.** The answer is the tree, each pane's binding, and
-  what each renderer reports it materialised.
-- **Unknown is not yes.** If no renderer has reported, the pane's visibility
-  is unknown, never assumed.
-- **Reports die with their window.** A report is dropped when the connection
-  that made it closes.
-- **Sensitive text is withheld.** Reading back says a pane exists and what
-  kind it is before it says what is written in it.
+So each renderer reports, per surface, the panes it has materialised, and
+`observe::Reports` keeps the latest report of each. `Reports::observe`
+compares them with the panes the tree has: for each renderer what is missing
+and what is extra, and whether every renderer agrees.
+
+- **Structure, not pixels.** The answer is pane ids, not an image.
+- **Unknown is not yes.** With no report, `agrees_everywhere` is `None`,
+  never `true`, and no pane counts as rendered.
+- **Only the latest report means anything.** A renderer's new report for a
+  surface replaces its last.
+- **Reports die with their connection.** A report is dropped when the
+  connection it arrived on closes, and only then, so a renderer that
+  reconnected keeps its newer report.
+- **No clock.** A report carries the renderer's own stamp, of whatever type
+  the host uses; the host works out its age. Reports live in memory only: one
+  that outlived its host would claim something nobody can still vouch for.
+
+Still designed: reading back what a pane *shows* (its binding and content),
+where sensitive text is withheld and the answer says a pane exists and what
+kind it is before it says what is written in it.
 
 ## Ask (designed)
 
@@ -343,7 +358,8 @@ content stays opaque live with the renderers.
    makes from it, held to the core by the shared fixtures. The fixtures are
    done; the binding is not.
 4. **The first renderer components:** split and tab containers.
-5. **Content, observe and ask**, and with them surface profiles and the
-   audience rule. A second host adopts Hudson here.
+5. **Content and ask**, the rest of observe, and with them surface profiles
+   and the audience rule. A second host adopts Hudson here. The first part
+   of observe (what each renderer drew) is done.
 
 Each step is extracted from a running system and leaves it at parity.

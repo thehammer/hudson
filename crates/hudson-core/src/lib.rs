@@ -18,8 +18,11 @@
 //! * [`layout`]: layouts as written by hand ([`layout::LayoutNode`]).
 //! * [`placement`]: where a view lands when an agent says "show this"
 //!   ([`placement::place`]).
+//! * [`observe`]: what renderers say they drew, against the tree
+//!   ([`observe::Reports`]).
 
 pub mod layout;
+pub mod observe;
 pub mod placement;
 pub mod rules;
 pub mod tree;

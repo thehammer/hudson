@@ -20,12 +20,14 @@ Early. What exists today:
   function decides where it lands, what it reuses and what it evicts.
 - Layouts written by hand: a friendlier form of the tree for data files,
   converted to the stored tree.
+- Observe: each renderer reports the panes it drew, and a host compares
+  that with the tree. No report is never read as agreement.
 - `fixtures/`: golden trees, change sequences and placement decisions as
   plain JSON, checked against the core. The contract for a binding in any
   other language.
 
-Not built yet: the content vocabulary (what a pane can show), reading back what a renderer
-actually drew, asking a person a question, and the renderers themselves.
+Not built yet: the content vocabulary (what a pane can show), reading back what a pane
+shows, asking a person a question, and the renderers themselves.
 
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
 is the how, with what is built, what is designed and the roadmap.
