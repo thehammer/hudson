@@ -90,8 +90,9 @@ swift/Tests/HudsonTests/       Reads ../../fixtures
   cannot know: `anchor`, the pane every surface has (the compact strip starts
   with it), and `caption: (String) -> String?`, a way to ask for a pane's
   caption by pane id. A caption the tree supplies (a tabs node's `labels`)
-  wins, then `caption(paneId)`, then the neutral `"View"`. Per-focus unread
-  and scroll state is content state, not layout, and is not here.
+  wins, then `caption(paneId)`, then the neutral `"View"`. A host's own
+  per-surface state (unread marks, scroll positions) is content state, not
+  layout, and is not here.
 - **CI.** The repository's workflow has a `rust` job, a `swift` job on macOS
   and a `swift-linux` job in a `swift:6.0` container. Each runs `swift build`,
   then `swift test`, which includes the fixture check. The Linux job is what

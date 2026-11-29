@@ -139,12 +139,11 @@ final class LayoutChangeClassifierTests: XCTestCase {
         )
     }
 
-    // MARK: - focused_pane is out of scope for this classifier
+    // MARK: - A host's own per-surface state is out of scope for this classifier
 
-    // `focused_pane` lives on `FocusLayoutModel`, not on `Tree` itself —
-    // this classifier only ever sees trees, so there is nothing to test here;
-    // that behaviour belongs to `FocusRegionState.apply` (see
-    // FocusRegionStateTests.swift).
+    // Which pane has the person's attention is a host's state, not part of a
+    // `Tree`. This classifier only ever sees trees, so there is nothing to test
+    // here; a host that keeps such state tests its own handling of a change.
 
     // MARK: - Split topology recursion
 
