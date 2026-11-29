@@ -30,9 +30,16 @@ swift/Sources/Hudson/   The Swift binding: Foundation only
   TabPlan.swift         The compact strip's entries; anchor first, captions by lookup
   RenderPlan.swift      PaneRenderPlan: what a drawn tree must contain, by path
   RatioSolver.swift     Divider positions from ratios; refuses at zero size
+  SplitExtents.swift    Each region's extent along a split, from its shares
   RatioPersistencePolicy.swift  Whether a set of ratios is a choice worth saving
   RatioApplicationAudit.swift   Whether ratios landed, and whether to retry
+swift/Sources/HudsonSwiftUI/  The SwiftUI renderer (macOS and iOS only; not built on Linux)
+  RegionContainer.swift  Draws a RegionNode: splits, tabbed regions, leaves
+  TabStrip.swift        A region's strip of tabs, public on its own
+  RegionSelection.swift The host's per-region state, as closures
+  ContainerStyle.swift  The look, as a value; the containerStyle environment
 swift/Tests/HudsonTests/ Checks the binding against fixtures/; every layout decision as a test
+swift/Tests/HudsonSwiftUITests/ The style defaults, and the containers building for every node
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
 docs/bindings.md        What a binding in another language must do; the Swift plan
