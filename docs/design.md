@@ -48,7 +48,8 @@ flowchart TB
 | Content vocabulary: what a pane can show | Designed |
 | Observe: what each renderer reports it drew, compared with the tree | Built (`hudson-core::observe`) |
 | Observe: reading back what a pane shows, with sensitive text withheld | Designed |
-| Ask: a decision put to a person | Designed |
+| Ask: which question is open on a surface, what waits, what resolved | Built (`hudson-core::ask`) |
+| Ask: the question's shape (kind, options and consequences), human-only answers | Designed |
 | Surface profiles: input, size, role, audience | Designed |
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
 | Bindings for other languages | Designed |
@@ -297,13 +298,33 @@ Still designed: reading back what a pane *shows* (its binding and content),
 where sensitive text is withheld and the answer says a pane exists and what
 kind it is before it says what is written in it.
 
-## Ask (designed)
+## Ask
 
-A decision is a structured question: a kind, a set of options each with its
-consequence, and who answered. It has no default and no timeout; only an
-explicit answer resolves it. Where the host says so, the answer must be a
-person's gesture on a trusted device, and neither an agent nor a script
-driving the interface can give it.
+A decision is a question put in front of a person, with a set of choices.
+`hudson-core::ask` keeps the bookkeeping for it (`Asks`), and makes four
+promises:
+
+- **One question at a time on a surface.** The first is open; later ones
+  wait in the order they were asked, and the next opens when the open one
+  resolves.
+- **Answered once.** A question resolves exactly once: answered, dismissed,
+  timed out or cancelled. A second answer is told it came too late, and is
+  distinguished from an answer to a question that never existed.
+- **Only an offered choice is an answer.** An unknown choice is refused and
+  the question stays open.
+- **Nothing is decided for the person.** There is no default. A question
+  ends unanswered only when the host says its asker stopped waiting
+  (`time_out`, `withdraw`) or its surface went away (`cancel_surface`).
+
+`Asks` is generic over what the host shows for a question, and hands that
+back when a waiting question opens. The host mints ids, keeps whoever is
+waiting for each answer, measures any timeout (the core has no clock), and
+decides who may answer.
+
+Still designed: the question's shape (a kind, and options that each state
+their consequence), and human-only answers. Where the host says so, the
+answer must be a person's gesture on a trusted device, and neither an agent
+nor a script driving the interface can give it.
 
 Hudson shows the question and reports the answer. Getting that answer to the
 session that is waiting for it is an event plane's job
@@ -367,6 +388,6 @@ content stays opaque live with the renderers.
 4. **The first renderer components:** split and tab containers.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
-   of observe (what each renderer drew) is done.
+   of observe (what each renderer drew) and the bookkeeping of ask are done.
 
 Each step is extracted from a running system and leaves it at parity.

@@ -20,7 +20,9 @@
 //!   ([`placement::place`]).
 //! * [`observe`]: what renderers say they drew, against the tree
 //!   ([`observe::Reports`]).
+//! * [`ask`]: a decision put in front of a person ([`ask::Asks`]).
 
+pub mod ask;
 pub mod layout;
 pub mod observe;
 pub mod placement;
