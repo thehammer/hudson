@@ -1,0 +1,290 @@
+[
+  {
+    "name": "a single pane",
+    "pane_ids": [
+      "main"
+    ],
+    "tree": {
+      "kind": "leaf",
+      "pane_id": "main"
+    }
+  },
+  {
+    "name": "an even split",
+    "pane_ids": [
+      "main",
+      "side"
+    ],
+    "tree": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "side"
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  {
+    "name": "uneven ratios that are thirds",
+    "pane_ids": [
+      "top",
+      "main",
+      "bottom"
+    ],
+    "tree": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "top"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "bottom"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.2,
+        0.6,
+        0.2
+      ]
+    }
+  },
+  {
+    "name": "tabs with no region",
+    "pane_ids": [
+      "a",
+      "b",
+      "main"
+    ],
+    "tree": {
+      "children": [
+        {
+          "active": 1,
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "b"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  {
+    "name": "a named region above the anchor",
+    "pane_ids": [
+      "board",
+      "detail.0",
+      "detail.1",
+      "main"
+    ],
+    "tree": {
+      "children": [
+        {
+          "active": 2,
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "board"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "detail.0"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "detail.1"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "Board",
+            "Report",
+            "Chart"
+          ],
+          "region": "detail"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.6,
+        0.4
+      ]
+    }
+  },
+  {
+    "name": "splits nested three deep",
+    "pane_ids": [
+      "main",
+      "a",
+      "b",
+      "c"
+    ],
+    "tree": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "b"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "c"
+                }
+              ],
+              "direction": "horizontal",
+              "kind": "split",
+              "ratios": [
+                0.3,
+                0.7
+              ]
+            }
+          ],
+          "direction": "vertical",
+          "kind": "split",
+          "ratios": [
+            0.25,
+            0.75
+          ]
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  {
+    "name": "a split inside a tab",
+    "pane_ids": [
+      "a",
+      "b",
+      "c",
+      "main"
+    ],
+    "tree": {
+      "children": [
+        {
+          "active": 0,
+          "children": [
+            {
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "a"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "b"
+                }
+              ],
+              "direction": "horizontal",
+              "kind": "split",
+              "ratios": [
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "c"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "Pair",
+            "Single"
+          ]
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.7,
+        0.3
+      ]
+    }
+  },
+  {
+    "name": "ratios that are not exact in binary",
+    "pane_ids": [
+      "main",
+      "side"
+    ],
+    "tree": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "side"
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.6666667,
+        0.33333334
+      ]
+    }
+  }
+]

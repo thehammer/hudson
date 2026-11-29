@@ -1,0 +1,1242 @@
+[
+  {
+    "name": "growing a surface one pane at a time",
+    "rules": {
+      "anchor": "main"
+    },
+    "start": {
+      "kind": "leaf",
+      "pane_id": "main"
+    },
+    "steps": [
+      {
+        "author": "agent",
+        "expect": {
+          "added": [
+            "side"
+          ],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "side"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "create_pane",
+        "pane_id": "side",
+        "position": "split_right",
+        "relative_to": "main"
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [
+            "top"
+          ],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "top"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "side"
+                  }
+                ],
+                "direction": "vertical",
+                "kind": "split",
+                "ratios": [
+                  0.5,
+                  0.5
+                ]
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "create_pane",
+        "pane_id": "top",
+        "position": "split_above",
+        "relative_to": "side"
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [
+            "left"
+          ],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "left"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "main"
+                  }
+                ],
+                "direction": "horizontal",
+                "kind": "split",
+                "ratios": [
+                  0.5,
+                  0.5
+                ]
+              },
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "top"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "side"
+                  }
+                ],
+                "direction": "vertical",
+                "kind": "split",
+                "ratios": [
+                  0.5,
+                  0.5
+                ]
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "create_pane",
+        "pane_id": "left",
+        "position": "split_left",
+        "relative_to": "main"
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "duplicate_pane"
+        },
+        "op": "create_pane",
+        "pane_id": "side",
+        "position": "split_below",
+        "relative_to": "main"
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "unknown_pane"
+        },
+        "op": "create_pane",
+        "pane_id": "new",
+        "position": "split_below",
+        "relative_to": "nowhere"
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_position"
+        },
+        "op": "create_pane",
+        "pane_id": "new",
+        "position": "beside",
+        "relative_to": "main"
+      }
+    ]
+  },
+  {
+    "name": "re-declaring a layout",
+    "rules": {
+      "anchor": "main"
+    },
+    "start": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "side"
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    },
+    "steps": [
+      {
+        "author": "agent",
+        "expect": {
+          "added": [],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "side"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.75,
+              0.25
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "main": 3,
+          "side": 1
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "side"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.75,
+              0.25
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "main": 1
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [
+            "a",
+            "b"
+          ],
+          "removed": [
+            "side"
+          ],
+          "tree": {
+            "children": [
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "a"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "b"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              }
+            ],
+            "direction": "vertical",
+            "kind": "split",
+            "ratios": [
+              0.4,
+              0.6
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "tree": {
+            "children": [
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "a"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "b"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              }
+            ],
+            "direction": "vertical",
+            "kind": "split",
+            "ratios": [
+              0.4,
+              0.6
+            ]
+          }
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "b"
+            }
+          ],
+          "direction": "vertical",
+          "kind": "split",
+          "ratios": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            }
+          ],
+          "direction": "vertical",
+          "kind": "split",
+          "ratios": [
+            0.4,
+            0.3,
+            0.3
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            }
+          ],
+          "direction": "vertical",
+          "kind": "split",
+          "ratios": [
+            1.0
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {
+          "active": 0,
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "Main",
+            "A"
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {
+          "kind": "grid"
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": {}
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "invalid_layout"
+        },
+        "op": "apply",
+        "payload": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "name": "removing leaves and closing tabs",
+    "rules": {
+      "anchor": "main"
+    },
+    "start": {
+      "children": [
+        {
+          "active": 1,
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "b"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "c"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "x"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "y"
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.5,
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    },
+    "steps": [
+      {
+        "expect": {
+          "added": [],
+          "removed": [
+            "a"
+          ],
+          "tree": {
+            "children": [
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "b"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "c"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "B",
+                  "C"
+                ]
+              },
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "main"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "x"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "y"
+                  }
+                ],
+                "direction": "horizontal",
+                "kind": "split",
+                "ratios": [
+                  0.5,
+                  0.25,
+                  0.25
+                ]
+              }
+            ],
+            "direction": "vertical",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "remove_tab",
+        "pane_id": "a"
+      },
+      {
+        "expect": {
+          "unchanged": true
+        },
+        "op": "remove_tab",
+        "pane_id": "main"
+      },
+      {
+        "expect": {
+          "added": [],
+          "removed": [
+            "x"
+          ],
+          "tree": {
+            "children": [
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "b"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "c"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "B",
+                  "C"
+                ]
+              },
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "main"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "y"
+                  }
+                ],
+                "direction": "horizontal",
+                "kind": "split",
+                "ratios": [
+                  0.6666667,
+                  0.33333334
+                ]
+              }
+            ],
+            "direction": "vertical",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "remove_leaf",
+        "pane_id": "x"
+      },
+      {
+        "expect": {
+          "unchanged": true
+        },
+        "op": "remove_leaf",
+        "pane_id": "missing"
+      },
+      {
+        "expect": {
+          "added": [],
+          "removed": [
+            "b"
+          ],
+          "tree": {
+            "children": [
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "c"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "C"
+                ]
+              },
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "main"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "y"
+                  }
+                ],
+                "direction": "horizontal",
+                "kind": "split",
+                "ratios": [
+                  0.6666667,
+                  0.33333334
+                ]
+              }
+            ],
+            "direction": "vertical",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "remove_tab",
+        "pane_id": "b"
+      },
+      {
+        "expect": {
+          "added": [],
+          "removed": [
+            "c"
+          ],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "y"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.6666667,
+              0.33333334
+            ]
+          }
+        },
+        "op": "remove_tab",
+        "pane_id": "c"
+      },
+      {
+        "expect": {
+          "added": [],
+          "removed": [
+            "y"
+          ],
+          "tree": {
+            "kind": "leaf",
+            "pane_id": "main"
+          }
+        },
+        "op": "remove_leaf",
+        "pane_id": "y"
+      },
+      {
+        "expect": {
+          "unchanged": true
+        },
+        "op": "remove_leaf",
+        "pane_id": "main"
+      }
+    ]
+  },
+  {
+    "name": "protected panes and reserved ids",
+    "rules": {
+      "anchor": "main",
+      "min_protected_share": 0.1,
+      "protected": [
+        "live-1"
+      ],
+      "reserved_prefix": "live-"
+    },
+    "start": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "live-1"
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    },
+    "steps": [
+      {
+        "author": "agent",
+        "expect": {
+          "error": "reserved_pane_id"
+        },
+        "op": "create_pane",
+        "pane_id": "live-2",
+        "position": "split_right",
+        "relative_to": "main"
+      },
+      {
+        "author": "host",
+        "expect": {
+          "added": [
+            "live-2"
+          ],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "main"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "live-2"
+                  }
+                ],
+                "direction": "horizontal",
+                "kind": "split",
+                "ratios": [
+                  0.5,
+                  0.5
+                ]
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "live-1"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "create_pane",
+        "pane_id": "live-2",
+        "position": "split_right",
+        "relative_to": "main"
+      },
+      {
+        "author": "host",
+        "expect": {
+          "error": "protected_removed"
+        },
+        "op": "apply",
+        "payload": {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "reserved_pane_id"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "live-2"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "live-1"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "live-3"
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.4,
+            0.2,
+            0.2,
+            0.2
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "protected_hidden"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "active": 0,
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-2"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-1"
+                }
+              ],
+              "kind": "tabs",
+              "labels": [
+                "Live-2",
+                "Live-1"
+              ]
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "author": "host",
+        "expect": {
+          "added": [],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "active": 0,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "live-2"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "live-1"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "Live-2",
+                  "Live-1"
+                ]
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "active": 0,
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-2"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-1"
+                }
+              ],
+              "kind": "tabs",
+              "labels": [
+                "Live-2",
+                "Live-1"
+              ]
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "error": "protected_too_small"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "active": 1,
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-2"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-1"
+                }
+              ],
+              "kind": "tabs",
+              "labels": [
+                "Live-2",
+                "Live-1"
+              ]
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.95,
+            0.05
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "active": 1,
+                "children": [
+                  {
+                    "kind": "leaf",
+                    "pane_id": "live-2"
+                  },
+                  {
+                    "kind": "leaf",
+                    "pane_id": "live-1"
+                  }
+                ],
+                "kind": "tabs",
+                "labels": [
+                  "Live-2",
+                  "Live-1"
+                ]
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.7,
+              0.3
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "active": 1,
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-2"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "live-1"
+                }
+              ],
+              "kind": "tabs",
+              "labels": [
+                "Live-2",
+                "Live-1"
+              ]
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.7,
+            0.3
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a pinned pane",
+    "rules": {
+      "anchor": "main",
+      "pinned": "board"
+    },
+    "start": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "board"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.6,
+        0.4
+      ]
+    },
+    "steps": [
+      {
+        "author": "host",
+        "expect": {
+          "error": "pinned_required"
+        },
+        "op": "apply",
+        "payload": {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      },
+      {
+        "author": "host",
+        "expect": {
+          "error": "pinned_required"
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "active": 0,
+              "children": [
+                {
+                  "kind": "leaf",
+                  "pane_id": "board"
+                },
+                {
+                  "kind": "leaf",
+                  "pane_id": "x"
+                }
+              ],
+              "kind": "tabs",
+              "labels": [
+                "Board",
+                "X"
+              ]
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            }
+          ],
+          "direction": "vertical",
+          "kind": "split",
+          "ratios": [
+            0.6,
+            0.4
+          ]
+        }
+      },
+      {
+        "author": "agent",
+        "expect": {
+          "added": [],
+          "removed": [],
+          "tree": {
+            "children": [
+              {
+                "kind": "leaf",
+                "pane_id": "main"
+              },
+              {
+                "kind": "leaf",
+                "pane_id": "board"
+              }
+            ],
+            "direction": "horizontal",
+            "kind": "split",
+            "ratios": [
+              0.3,
+              0.7
+            ]
+          }
+        },
+        "op": "apply",
+        "payload": {
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "main"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "board"
+            }
+          ],
+          "direction": "horizontal",
+          "kind": "split",
+          "ratios": [
+            0.3,
+            0.7
+          ]
+        }
+      }
+    ]
+  }
+]

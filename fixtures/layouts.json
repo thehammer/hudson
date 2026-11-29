@@ -1,0 +1,169 @@
+[
+  {
+    "layout": {
+      "pane": "main"
+    },
+    "name": "a leaf",
+    "tree": {
+      "kind": "leaf",
+      "pane_id": "main"
+    }
+  },
+  {
+    "layout": {
+      "children": [
+        {
+          "pane": "main"
+        },
+        {
+          "pane": "side"
+        }
+      ],
+      "direction": "horizontal",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    },
+    "name": "a split of two leaves",
+    "tree": {
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "side"
+        }
+      ],
+      "direction": "horizontal",
+      "kind": "split",
+      "ratios": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  {
+    "layout": {
+      "children": [
+        {
+          "active": "b",
+          "region": "detail",
+          "tabs": [
+            {
+              "label": "A",
+              "pane": "a"
+            },
+            {
+              "label": "B",
+              "pane": "b"
+            }
+          ]
+        },
+        {
+          "pane": "main"
+        }
+      ],
+      "direction": "vertical",
+      "ratios": [
+        0.6,
+        0.4
+      ]
+    },
+    "name": "a region whose front tab is named by its pane",
+    "tree": {
+      "children": [
+        {
+          "active": 1,
+          "children": [
+            {
+              "kind": "leaf",
+              "pane_id": "a"
+            },
+            {
+              "kind": "leaf",
+              "pane_id": "b"
+            }
+          ],
+          "kind": "tabs",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "region": "detail"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "main"
+        }
+      ],
+      "direction": "vertical",
+      "kind": "split",
+      "ratios": [
+        0.6,
+        0.4
+      ]
+    }
+  },
+  {
+    "layout": {
+      "active": "a",
+      "tabs": [
+        {
+          "label": "A",
+          "pane": "a"
+        }
+      ]
+    },
+    "name": "tabs with no region",
+    "tree": {
+      "active": 0,
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "a"
+        }
+      ],
+      "kind": "tabs",
+      "labels": [
+        "A"
+      ]
+    }
+  },
+  {
+    "layout": {
+      "active": "gone",
+      "tabs": [
+        {
+          "label": "A",
+          "pane": "a"
+        },
+        {
+          "label": "B",
+          "pane": "b"
+        }
+      ]
+    },
+    "name": "an active that names no tab",
+    "tree": {
+      "active": 0,
+      "children": [
+        {
+          "kind": "leaf",
+          "pane_id": "a"
+        },
+        {
+          "kind": "leaf",
+          "pane_id": "b"
+        }
+      ],
+      "kind": "tabs",
+      "labels": [
+        "A",
+        "B"
+      ]
+    }
+  }
+]

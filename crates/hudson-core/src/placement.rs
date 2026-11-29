@@ -32,7 +32,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::tree::{Position, Tree};
 
@@ -291,7 +291,7 @@ impl<V> ViewState<V> {
 // ── the decision ─────────────────────────────────────────────────────────────
 
 /// How a region that does not exist yet is brought into being.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RegionCreation {
     /// The pane to split.
     pub relative_to: String,
@@ -304,7 +304,7 @@ pub struct RegionCreation {
 /// Where a view lands, and everything that has to change for it to land
 /// there. It describes the region's whole resulting state, not a diff, so
 /// applying it decides nothing.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Placement {
     /// The region the view landed in.
     pub region: String,
@@ -395,6 +395,21 @@ pub enum PlacementError {
     PaneIdTaken(String),
     /// The rules are malformed; the text says how.
     InvalidRules(String),
+}
+
+impl PlacementError {
+    /// A stable name for the refusal, for a host or a binding that has to
+    /// carry it across a wire.
+    pub fn code(&self) -> &'static str {
+        match self {
+            PlacementError::UnknownViewKind(_) => "unknown_view_kind",
+            PlacementError::UnknownRegion(_) => "unknown_region",
+            PlacementError::RegionNotTabbed(_) => "region_not_tabbed",
+            PlacementError::RegionNotCreatable(_) => "region_not_creatable",
+            PlacementError::PaneIdTaken(_) => "pane_id_taken",
+            PlacementError::InvalidRules(_) => "invalid_rules",
+        }
+    }
 }
 
 /// Decide where `view` lands. Pure: rules and state in, a decision out.

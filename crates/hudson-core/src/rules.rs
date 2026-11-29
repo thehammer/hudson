@@ -45,6 +45,24 @@ pub enum Error {
     PinnedRequired,
 }
 
+impl Error {
+    /// A stable name for the rule, for a host or a binding that has to carry
+    /// it across a wire. A host is free to show its own words instead.
+    pub fn code(self) -> &'static str {
+        match self {
+            Error::UnknownPane => "unknown_pane",
+            Error::DuplicatePane => "duplicate_pane",
+            Error::InvalidPosition => "invalid_position",
+            Error::InvalidLayout => "invalid_layout",
+            Error::ReservedPaneId => "reserved_pane_id",
+            Error::ProtectedRemoved => "protected_removed",
+            Error::ProtectedHidden => "protected_hidden",
+            Error::ProtectedTooSmall => "protected_too_small",
+            Error::PinnedRequired => "pinned_required",
+        }
+    }
+}
+
 /// Who wrote a layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Author {
