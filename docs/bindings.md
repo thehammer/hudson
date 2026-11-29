@@ -5,7 +5,9 @@ built and held to the core. [design.md](design.md) says where bindings sit in
 the whole; [../fixtures/README.md](../fixtures/README.md) is the contract a
 binding is checked against.
 
-Last updated 2026-11-29. No binding exists yet. The first is Swift.
+Last updated 2026-11-29. One binding exists: Swift, a renderer's slice. It decodes
+the stored tree and passes `trees.json`. A renderer's pure layout decisions and a
+host's binding do not exist yet.
 
 ## Two sizes of binding
 

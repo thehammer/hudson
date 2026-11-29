@@ -18,6 +18,9 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   tests/placement.rs    Every placement guarantee as a test, with a toy host
   tests/fixtures.rs     Runs fixtures/ through the core; HUDSON_BLESS=1 regenerates
 fixtures/               The contract for other implementations, as JSON (README.md)
+Package.swift           The Swift package, at the root so it can be found by URL
+swift/Sources/Hudson/   The Swift binding: decodes the stored tree. Foundation only
+swift/Tests/HudsonTests/ Checks the binding against fixtures/
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
 docs/bindings.md        What a binding in another language must do; the Swift plan
@@ -55,4 +58,5 @@ docs/bindings.md        What a binding in another language must do; the Swift pl
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+swift build && swift test
 ```

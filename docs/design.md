@@ -51,7 +51,8 @@ flowchart TB
 | Ask: a decision put to a person | Designed |
 | Surface profiles: input, size, role, audience | Designed |
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
-| Bindings for other languages | Designed |
+| Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
+| Swift binding, the rest: a renderer's layout decisions; a host's binding. Bindings for other languages | Designed |
 | Renderers and design tokens | Designed |
 
 ## Concepts
@@ -358,7 +359,9 @@ content stays opaque live with the renderers.
 2. **Placement into regions, and layouts written by hand.** Done.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
    makes from it, held to the core by the shared fixtures. The fixtures are
-   done; the binding is not.
+   done; the first slice of the binding (decoding the stored tree, checked
+   against `trees.json`) is built. The renderer's pure layout decisions and
+   a host's binding are not.
 4. **The first renderer components:** split and tab containers.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
