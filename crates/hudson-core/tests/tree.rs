@@ -413,3 +413,122 @@ fn a_split_with_a_zero_ratio_squeezes_what_it_holds() {
     );
     assert!(tree.squeezes(0.1, &holds));
 }
+
+// ── regions ──────────────────────────────────────────────────────────────────
+
+fn region(name: &str, ids: &[&str], active: usize) -> Tree {
+    let tabs: Vec<(String, String)> = ids
+        .iter()
+        .map(|id| (id.to_string(), id.to_uppercase()))
+        .collect();
+    Tree::region_tabs(name, &tabs, active)
+}
+
+#[test]
+fn a_region_is_a_tabs_node_that_carries_its_name() {
+    let node = region("detail", &["a", "b"], 1);
+    assert_eq!(
+        node,
+        Tree::Tabs {
+            children: vec![Tree::leaf("a"), Tree::leaf("b")],
+            labels: vec!["A".into(), "B".into()],
+            active: 1,
+            region: Some("detail".into()),
+        }
+    );
+    // `active` cannot point past the last tab.
+    assert!(matches!(
+        region("detail", &["a"], 9),
+        Tree::Tabs { active: 0, .. }
+    ));
+}
+
+#[test]
+fn a_region_is_found_by_name_wherever_it_is() {
+    let tree = split(
+        Direction::Vertical,
+        vec![region("detail", &["a"], 0), Tree::leaf("main")],
+        vec![0.6, 0.4],
+    );
+    assert_eq!(tree.region("detail"), Some(&region("detail", &["a"], 0)));
+    assert_eq!(tree.region("other"), None);
+    // A tabs node with no name is nobody's region.
+    assert_eq!(tabs(&["a"], 0).region("detail"), None);
+}
+
+#[test]
+fn a_node_goes_in_beside_a_leaf_at_the_ratios_given() {
+    let mut tree = Tree::leaf("main");
+    assert!(tree.insert_beside(
+        "main",
+        Position::Above,
+        &[0.6, 0.4],
+        region("detail", &["a"], 0)
+    ));
+    assert_eq!(
+        tree,
+        split(
+            Direction::Vertical,
+            vec![region("detail", &["a"], 0), Tree::leaf("main")],
+            vec![0.6, 0.4],
+        )
+    );
+    let before = tree.clone();
+    assert!(!tree.insert_beside("nowhere", Position::Left, &[0.5, 0.5], Tree::leaf("x")));
+    assert_eq!(tree, before);
+}
+
+#[test]
+fn replacing_a_region_swaps_its_whole_tabs_node() {
+    let mut tree = split(
+        Direction::Vertical,
+        vec![region("detail", &["a"], 0), Tree::leaf("main")],
+        vec![0.6, 0.4],
+    );
+    assert!(tree.replace_region("detail", region("detail", &["a", "b"], 1)));
+    assert_eq!(tree.pane_ids(), ["a", "b", "main"]);
+    let before = tree.clone();
+    assert!(!tree.replace_region("other", Tree::leaf("x")));
+    assert_eq!(tree, before);
+}
+
+#[test]
+fn removing_a_region_collapses_the_split_that_held_it() {
+    let mut tree = split(
+        Direction::Vertical,
+        vec![region("detail", &["a", "b"], 0), Tree::leaf("main")],
+        vec![0.6, 0.4],
+    );
+    assert!(tree.remove_region("detail"));
+    assert_eq!(tree, Tree::leaf("main"));
+    assert!(!tree.remove_region("detail"));
+}
+
+#[test]
+fn removing_a_region_renormalises_the_ratios_of_a_split_that_stays() {
+    let mut tree = split(
+        Direction::Horizontal,
+        vec![
+            region("detail", &["a"], 0),
+            Tree::leaf("main"),
+            Tree::leaf("side"),
+        ],
+        vec![0.5, 0.25, 0.25],
+    );
+    assert!(tree.remove_region("detail"));
+    assert_eq!(
+        tree,
+        split(
+            Direction::Horizontal,
+            vec![Tree::leaf("main"), Tree::leaf("side")],
+            vec![0.5, 0.5],
+        )
+    );
+}
+
+#[test]
+fn a_region_that_is_the_whole_tree_cannot_be_removed() {
+    let mut tree = region("detail", &["a"], 0);
+    assert!(!tree.remove_region("detail"));
+    assert_eq!(tree, region("detail", &["a"], 0));
+}
