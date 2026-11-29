@@ -1,6 +1,14 @@
 /// A host's per-region state, handed to the containers as closures. The
 /// containers hold none of it: it survives a rebuild of the view hierarchy
 /// because the host keeps it, not the views.
+///
+/// `frontmost`, `isUnread` and `caption` run while a container's `body` is
+/// evaluated, on the main actor. A container re-renders when the state they
+/// read changes only if SwiftUI can see that read: keep the state in an
+/// observable model (the Observation framework tracks reads made inside these
+/// closures), or rebuild the `RegionContainer` from a parent view that itself
+/// depends on the state. State read from somewhere SwiftUI does not observe
+/// will not refresh the containers.
 public struct RegionSelection {
 
     /// The frontmost pane of the region at `regionPath`, given the pane ids

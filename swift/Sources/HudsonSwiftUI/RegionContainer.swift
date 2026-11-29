@@ -9,7 +9,12 @@ import Hudson
 /// `SplitExtents`.
 public struct RegionContainer<Pane: View>: View {
     @Environment(\.containerStyle) private var style
+    #if DEBUG
+    // Read only for the DEBUG opacity assert. In release the container does
+    // not depend on the whole environment, so an unrelated environment change
+    // does not re-evaluate it.
     @Environment(\.self) private var environment
+    #endif
 
     public let node: RegionNode
     public let selection: RegionSelection
@@ -39,7 +44,9 @@ public struct RegionContainer<Pane: View>: View {
     // MARK: - Pane
 
     private func paneView(_ paneId: String) -> some View {
+        #if DEBUG
         style.assertContentBackgroundIsOpaque(in: environment)
+        #endif
         return pane(paneId)
             .background(style.contentBackground ?? Color.clear)
     }

@@ -197,15 +197,21 @@ final class RenderPlanRegionPathTests: XCTestCase {
 
             XCTAssertEqual(planned, LayoutRegions.allPaths(in: tree), name)
 
-            // The held-out leaves: each is some tabs node's tab child, and each
-            // tabs node's direct leaves are exactly its `paneIds`.
+            // The held-out leaves: each is a tab child of a tabs node that is a
+            // region, and sits at its own index in that node's `paneIds`. (A tab
+            // child that is itself a split or a tabs node has no `tab<n>` leaf
+            // and is not covered here.)
             let regions = LayoutRegions.allPaths(in: tree)
             let tabChildLeaves = plan.leafPaths.filter { isTabChild($0.key) }
             for (path, paneId) in tabChildLeaves {
                 let host = String(path[..<path.lastIndex(of: ".")!])
                 XCTAssertTrue(regions.contains(host), "\(name): \(path) has no hosting region")
                 let node = try XCTUnwrap(plan.tabsNodes.first { $0.path == host }, name)
-                XCTAssertTrue(node.paneIds.contains(paneId), "\(name): \(path)")
+                let index = try XCTUnwrap(Int(path[path.index(after: path.lastIndex(of: ".")!)...].dropFirst(3)), path)
+                XCTAssertTrue(node.paneIds.indices.contains(index), "\(name): \(path) is past the node's tabs")
+                if node.paneIds.indices.contains(index) {
+                    XCTAssertEqual(node.paneIds[index], paneId, "\(name): \(path)")
+                }
             }
 
             // `splitPaths` is not compared with `LayoutRegions`: a split hosts
