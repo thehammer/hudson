@@ -30,3 +30,17 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+  swift-linux:
+    # Foundation only, enforced: a Linux build rejects Apple-only imports
+    # (`os`, `SwiftUI`) that a macOS build would accept.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
