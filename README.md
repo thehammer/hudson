@@ -22,6 +22,8 @@ Early. What exists today:
   converted to the stored tree.
 - Observe: each renderer reports the panes it drew, and a host compares
   that with the tree. No report is never read as agreement.
+- Ask: one question open on a surface at a time, the rest waiting in
+  order, each resolved exactly once and never by default.
 - `fixtures/`: golden trees, change sequences and placement decisions as
   plain JSON, checked against the core. The contract for a binding in any
   other language.
@@ -30,7 +32,8 @@ Early. What exists today:
   layout decisions from it (layout plan, tab plan, change classification).
 
 Not built yet: the content vocabulary (what a pane can show), reading back what a pane
-shows, asking a person a question, and the renderers themselves.
+shows, the shape of a question and human-only answers, and the renderers
+themselves.
 
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
 is the how, with what is built, what is designed and the roadmap.
