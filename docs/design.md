@@ -1,7 +1,7 @@
 # Design
 
 How Hudson works, what is built and what is only designed. For the why, see
-[vision.md](vision.md).
+[vision.md](vision.md). For what else exists, see [prior-art.md](prior-art.md).
 
 Last updated 2026-11-29.
 
@@ -253,6 +253,11 @@ That wrapper stays with the host until the content vocabulary exists.
 ## Content (designed)
 
 What a pane shows is separate from where it is. The design has three parts.
+
+**Open question.** [prior-art.md](prior-art.md) finds that described-interface
+vocabularies already exist and recommends carrying one in a pane before
+designing Hudson's own. The first part below is the fallback if none fits,
+not a decision already taken.
 
 - **A component vocabulary.** A small set of typed components (text, number,
   status, image, list, table, and layout primitives such as stack, row and

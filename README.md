@@ -32,7 +32,8 @@ shows, asking a person a question, and the renderers themselves.
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
 is the how, with what is built, what is designed and the roadmap.
 [docs/bindings.md](docs/bindings.md) is for whoever writes an implementation
-in another language.
+in another language. [docs/prior-art.md](docs/prior-art.md) is what else
+exists and what Hudson should reuse.
 
 ## Ideas
 
