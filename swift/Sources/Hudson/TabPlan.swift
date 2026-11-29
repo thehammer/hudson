@@ -1,5 +1,5 @@
 /// One leaf in the flattened compact tab strip.
-public struct TabPlanEntry: Equatable {
+public struct TabPlanEntry: Equatable, Sendable {
     public let paneId:     String
     public let label:      String
     public let regionPath: String
@@ -34,8 +34,8 @@ public enum TabPlan {
     /// deduplication. A tree with no `anchor` leaf is planned in tree order.
     ///
     /// A label the tree supplies (a `tabs` node's `labels`) wins. Otherwise
-    /// `caption(paneId)`, which is asked only for such panes, and if it
-    /// answers `nil`, the neutral "View". The anchor's caption comes from
+    /// `caption(paneId)`, which is asked only for such panes (and never for an
+    /// empty pane id), and if it answers `nil`, the neutral "View". The anchor's caption comes from
     /// `caption(anchor)` like any other.
     public static func build(
         tree: Tree,
@@ -47,7 +47,7 @@ public enum TabPlan {
         func walk(_ node: Tree, path: String, suppliedLabel: String?) {
             switch node {
             case .leaf(let paneId):
-                let label = suppliedLabel ?? caption(paneId) ?? fallbackCaption
+                let label = suppliedLabel ?? (paneId.isEmpty ? nil : caption(paneId)) ?? fallbackCaption
                 collected.append((paneId, label, path))
             case .split(_, let children, _):
                 for (i, child) in children.enumerated() {

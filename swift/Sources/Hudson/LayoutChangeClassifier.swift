@@ -5,7 +5,7 @@
 // whether a dragged split ratio is stale.
 
 /// How an incoming `Tree` differs from what's currently rendered.
-public enum LayoutChange: Equatable {
+public enum LayoutChange: Equatable, Sendable {
     /// The trees are exactly equal: no work is implied by the tree itself
     /// (a spurious re-publish, or a push that only ever touched content,
     /// which the tree never carries).
@@ -22,6 +22,10 @@ public enum LayoutChange: Equatable {
     /// folded into `.identical` — as the deliberate landing spot for a
     /// future `Tree` field this classifier doesn't (yet) need to key its
     /// structural decision on.
+    ///
+    /// A tabs node whose `region` name alone changed lands here: region paths
+    /// are positional, so the node is still the same region at the same path.
+    /// A renderer that keys state by region NAME must handle a rename itself.
     case contentOnly
     /// One or more tabs nodes changed only which child is `active`, at the
     /// given root-relative paths. No teardown: flip visibility and the tab

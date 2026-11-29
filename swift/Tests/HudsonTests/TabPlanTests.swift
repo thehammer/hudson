@@ -223,4 +223,23 @@ final class TabPlanTests: XCTestCase {
             XCTAssertNotEqual(label, c.id.capitalized, "label for \(c.id) must never equal paneId.capitalized")
         }
     }
+
+    // MARK: - Empty pane id
+
+    func testCompactNeverAsksForACaptionForAnEmptyPaneId() {
+        var asked: [String] = []
+        let tree = Tree.tabs(children: [.leaf(paneId: "a"), .leaf(paneId: "")], labels: [], active: 0, region: nil)
+        let entries = TabPlan.build(tree: tree, anchor: "a", caption: { asked.append($0); return "Cap" })
+        XCTAssertEqual(asked, ["a"])
+        XCTAssertEqual(entries.map(\.label), ["Cap", "View"])
+    }
+
+    func testRegularNeverAsksForACaptionForAnEmptyPaneId() {
+        var asked: [String] = []
+        let tree = Tree.tabs(children: [.leaf(paneId: "a"), .leaf(paneId: "")], labels: [], active: 0, region: nil)
+        let plan = layoutPlan(tree: tree, width: .regular, anchor: "a", caption: { asked.append($0); return "Cap" })
+        guard case .regions(.tabbed(_, let tabs)) = plan else { return XCTFail("expected a top-level .tabbed region") }
+        XCTAssertEqual(asked, ["a"])
+        XCTAssertEqual(tabs.map(\.entry.label), ["Cap", "View"])
+    }
 }
