@@ -37,7 +37,7 @@ Hudson's built parts are all in the third layer.
 | --- | --- | --- | --- |
 | [MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp) (SEP-1865) | A tool's result links to a `ui://` resource: HTML the host shows in a sandboxed frame, talking to the host over an auditable channel | Mandatory sandboxing. The host offers display modes (inline, fullscreen, picture-in-picture) and decides whether a requested one is granted | Final as a proposal; the [specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) is marked stable, dated 2026-01-26. Reported in several hosts |
 | [Apps in ChatGPT](https://developers.openai.com/apps-sdk/concepts/ui-guidelines) (Apps SDK) | The same idea in one product: a widget inline in the conversation, able to ask for fullscreen or picture-in-picture | The product decides; picture-in-picture may become fullscreen on a phone | Shipping. One secondary source says it is compatible with MCP Apps |
-| [A2UI](https://github.com/a2ui-project/a2ui) | The agent sends a declarative description; the application draws it with components from a catalog it trusts, on web or native | The agent cannot ask for a component that is not in the catalog, and sends no code | Unclear at the edge: the repository lists v0.9.1 as current and v1.0 as a candidate, while [one write-up](https://www.copilotkit.ai/blog/introducing-a2ui-1-0) dated 2026-11-11 calls 1.0 released. Renderers for several web frameworks and Flutter |
+| [A2UI](https://github.com/a2ui-project/a2ui) | The agent sends a declarative description; the application draws it with components from a catalog it trusts, on web or native | The agent cannot ask for a component that is not in the catalog, and sends no code | v1.0, marked current in the repository's own `versions.json` (read 2026-11-29; an earlier search summary had called it a candidate). Renderers in the repository for React, Lit, Angular, Flutter and SwiftUI |
 | [json-render](https://github.com/vercel-labs/json-render) | A model returns JSON constrained to a catalog of components and actions; the application renders it | Output must match the catalog's schema | Described by its maker as experimental |
 | [Adaptive Cards](https://learn.microsoft.com/en-us/adaptive-cards/) | A card as JSON, drawn natively by whichever host shows it | No code in a card. The host decides which actions run; a renderer drops element types it does not know | Mature; years in production, schema version 1.5 |
 
@@ -116,12 +116,11 @@ system Hudson is being extracted from.
 
 - **For content, adopt a described-interface vocabulary.** Hudson's roadmap
   has a component vocabulary still to design. A2UI already is one, with
-  renderers for web and a native toolkit, a catalog model that matches
+  renderers for web and native toolkits, a catalog model that matches
   Hudson's stance, and more people working on it than Hudson will have. The
   default should be to carry A2UI in a pane, and to design a vocabulary of
-  Hudson's own only if that proves not to fit. Its version status and how
-  well it serves native renderers outside its own toolkit need checking
-  first.
+  Hudson's own only if that proves not to fit. [content.md](content.md) is
+  the evaluation that followed.
 - **For interface the host did not write, a pane kind that holds an MCP
   App.** Hudson's design already has "native panes" the protocol places but
   does not draw. A sandboxed MCP App is one of those wherever a web view
@@ -151,7 +150,8 @@ system Hudson is being extracted from.
   grow into a layout model, and a host's application could grow a model of
   itself that agents drive. Either would overlap Hudson directly and would
   have far more adoption.
-- **A2UI's actual version.** Sources read on the same day disagreed.
+- **A2UI's pace.** Its v0.9 to v1.0 step broke catalogs and renamed
+  messages. Another such step soon would raise the cost of depending on it.
 
 ## What this survey did not do
 
