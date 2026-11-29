@@ -25,6 +25,17 @@ public struct ContainerStyle {
     /// The unread dot beside a tab's label.
     public var indicatorColor: Color
 
+    /// Behind a tab strip. Chrome may be translucent, so any style is
+    /// accepted: a material, a translucent colour, a gradient. `nil` is the
+    /// platform's bar material, which is what the strip draws today.
+    public var chromeBackground: AnyShapeStyle?
+
+    /// Behind each pane. Content stays opaque, because text and diffs need a
+    /// background whose contrast can be measured: a colour that is not fully
+    /// opaque trips an assertion in DEBUG builds and is drawn as given in
+    /// release builds. `nil` draws nothing behind a pane.
+    public var contentBackground: Color?
+
     public init(
         dividerColor: Color = Color.secondary.opacity(0.25),
         dividerThickness: Double = 1,
@@ -35,7 +46,9 @@ public struct ContainerStyle {
         captionFont: Font = .system(size: 11),
         captionColor: AnyShapeStyle = AnyShapeStyle(.tertiary),
         selectedTabBackground: Color = Color.accentColor.opacity(0.15),
-        indicatorColor: Color = Color.accentColor
+        indicatorColor: Color = Color.accentColor,
+        chromeBackground: AnyShapeStyle? = nil,
+        contentBackground: Color? = nil
     ) {
         self.dividerColor = dividerColor
         self.dividerThickness = dividerThickness
@@ -47,10 +60,25 @@ public struct ContainerStyle {
         self.captionColor = captionColor
         self.selectedTabBackground = selectedTabBackground
         self.indicatorColor = indicatorColor
+        self.chromeBackground = chromeBackground
+        self.contentBackground = contentBackground
     }
 
     /// The platform's system values.
     public static let `default` = ContainerStyle()
+}
+
+extension ContainerStyle {
+
+    /// The opacity rule: content is opaque. Traps in DEBUG when
+    /// `contentBackground` is set to something translucent.
+    func assertContentBackgroundIsOpaque(in environment: EnvironmentValues) {
+        #if DEBUG
+        guard let contentBackground else { return }
+        let opacity = contentBackground.resolve(in: environment).opacity
+        assert(opacity >= 1, "ContainerStyle.contentBackground must be opaque; got opacity \(opacity)")
+        #endif
+    }
 }
 
 private struct ContainerStyleKey: EnvironmentKey {

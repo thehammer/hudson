@@ -9,6 +9,7 @@ import Hudson
 /// `SplitExtents`.
 public struct RegionContainer<Pane: View>: View {
     @Environment(\.containerStyle) private var style
+    @Environment(\.self) private var environment
 
     public let node: RegionNode
     public let selection: RegionSelection
@@ -27,12 +28,20 @@ public struct RegionContainer<Pane: View>: View {
     public var body: some View {
         switch node {
         case .bare(_, let paneId):
-            AnyView(pane(paneId))
+            AnyView(paneView(paneId))
         case .split(let direction, let children, let shares):
             AnyView(splitView(direction: direction, children: children, shares: shares))
         case .tabbed(let path, let tabs):
             AnyView(tabbedView(path: path, tabs: tabs))
         }
+    }
+
+    // MARK: - Pane
+
+    private func paneView(_ paneId: String) -> some View {
+        style.assertContentBackgroundIsOpaque(in: environment)
+        return pane(paneId)
+            .background(style.contentBackground ?? Color.clear)
     }
 
     // MARK: - Split

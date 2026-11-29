@@ -50,7 +50,7 @@ public struct TabStrip: View {
                     .padding(.bottom, 4)
             }
         }
-        .background(.bar)
+        .background(style.chromeBackground ?? AnyShapeStyle(.bar))
     }
 
     private func tabButton(_ entry: TabPlanEntry) -> some View {

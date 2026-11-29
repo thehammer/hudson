@@ -55,3 +55,17 @@ final class ContainerStyleTests: XCTestCase {
         XCTAssertEqual(values.containerStyle.dividerThickness, 3)
     }
 }
+
+final class ContainerStyleBackgroundTests: XCTestCase {
+
+    func testNeitherBackgroundIsOnByDefault() {
+        XCTAssertNil(ContainerStyle.default.chromeBackground)
+        XCTAssertNil(ContainerStyle.default.contentBackground)
+    }
+
+    func testAnOpaqueContentBackgroundPassesTheAssertion() {
+        var style = ContainerStyle.default
+        style.contentBackground = Color(red: 0.1, green: 0.1, blue: 0.1)
+        style.assertContentBackgroundIsOpaque(in: EnvironmentValues())
+    }
+}
