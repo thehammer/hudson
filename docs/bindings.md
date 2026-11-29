@@ -97,6 +97,19 @@ swift/Tests/HudsonTests/       Reads ../../fixtures
   wins, then `caption(paneId)`, then the neutral `"View"`. A host's own
   per-surface state (unread marks, scroll positions) is content state, not
   layout, and is not here.
+- **Split ratios.** A split's `ratios` are one share per child, summing to
+  about 1. `RatioSolver.dividerPositions` turns them into absolute divider
+  positions for a container of a given size and divider thickness. It
+  accepts a sum within `0.01` of 1 and otherwise answers `nil`, and it also
+  answers `nil` at zero or negative size, for a child count that is not the
+  ratio count, and for no children. Refusing to answer is the contract: it
+  lets a renderer tell "no real size yet, try again on the next layout
+  pass" from "done", so a caller keeps its pending ratios until an answer
+  comes back. `RatioApplicationAudit` then judges per child whether the
+  split landed where it was asked, and `RatioPersistencePolicy` whether a
+  set of ratios is a deliberate user choice worth saving. Thresholds
+  (`tolerance`, `convergenceEpsilon`, `minimumShare`) are parameters with
+  defaults.
 - **CI.** The repository's workflow has a `rust` job, a `swift` job on macOS
   and a `swift-linux` job in a `swift:6.0` container. Each runs `swift build`,
   then `swift test`, which includes the fixture check. The Linux job is what
