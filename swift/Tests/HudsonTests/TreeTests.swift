@@ -69,26 +69,33 @@ final class TreeTests: XCTestCase {
     }
 
     func testEveryStoredTreeInTheOtherFixturesDecodes() throws {
-        var trees: [Any] = []
+        var layouts: [Any] = []
         for entry in try XCTUnwrap(fixture("layouts.json") as? [[String: Any]]) {
-            trees.append(entry["tree"] as Any)
+            layouts.append(entry["tree"] as Any)
         }
+        var changes: [Any] = []
         for entry in try XCTUnwrap(fixture("changes.json") as? [[String: Any]]) {
-            trees.append(entry["start"] as Any)
+            changes.append(entry["start"] as Any)
             for step in entry["steps"] as? [[String: Any]] ?? [] {
-                trees.append((step["expect"] as? [String: Any])?["tree"] as Any)
+                changes.append((step["expect"] as? [String: Any])?["tree"] as Any)
             }
         }
-        let placements = try XCTUnwrap(fixture("placements.json") as? [String: Any])
-        for entry in placements["cases"] as? [[String: Any]] ?? [] {
-            trees.append(entry["apply_to"] as Any)
-            trees.append((entry["expect"] as? [String: Any])?["tree"] as Any)
+        var placements: [Any] = []
+        let placementFile = try XCTUnwrap(fixture("placements.json") as? [String: Any])
+        for entry in placementFile["cases"] as? [[String: Any]] ?? [] {
+            placements.append(entry["apply_to"] as Any)
+            placements.append((entry["expect"] as? [String: Any])?["tree"] as Any)
         }
-        let stored = trees.filter(isStoredTree)
-        XCTAssertFalse(stored.isEmpty)
-        for json in stored {
-            let tree = try decode(json)
-            XCTAssertTrue(NSDictionary(dictionary: plain(tree)).isEqual(to: narrowed(json) as! [String: Any]))
+        // A renamed key would make the lookups above find nothing and this test
+        // pass vacuously, so each file must contribute at least this many (the
+        // fixtures held 5, 20 and 16 when these floors were set).
+        for (name, trees, floor) in [("layouts.json", layouts, 5), ("changes.json", changes, 15), ("placements.json", placements, 10)] {
+            let stored = trees.filter(isStoredTree)
+            XCTAssertGreaterThanOrEqual(stored.count, floor, "\(name) contributed too few stored trees")
+            for json in stored {
+                let tree = try decode(json)
+                XCTAssertTrue(NSDictionary(dictionary: plain(tree)).isEqual(to: narrowed(json) as! [String: Any]), name)
+            }
         }
     }
 
@@ -117,6 +124,21 @@ final class TreeTests: XCTestCase {
         XCTAssertEqual(tree, .leaf(paneId: "deep"))
     }
 
+    func testAMalformedSiblingDoesNotLoseAnUnknownNodesFirstChild() throws {
+        let tree = try decode(#"{"kind":"grid","children":[{"kind":"leaf","pane_id":"a"},{"kind":"leaf"}]}"#)
+        XCTAssertEqual(tree, .leaf(paneId: "a"))
+    }
+
+    func testAnUnknownNodeWhoseFirstChildIsMalformedBecomesAPlaceholderLeaf() throws {
+        // It never throws: one bad node inside an unknown wrapper must not make the surface undecodable.
+        XCTAssertEqual(try decode(#"{"kind":"grid","children":[{"kind":"leaf"},{"kind":"leaf","pane_id":"b"}]}"#), .leaf(paneId: "unknown"))
+    }
+
+    func testAnUnknownNodeWhoseChildrenAreNotAnArrayBecomesAPlaceholderLeaf() throws {
+        XCTAssertEqual(try decode(#"{"kind":"grid","children":"nope"}"#), .leaf(paneId: "unknown"))
+        XCTAssertEqual(try decode(#"{"kind":"grid","children":null}"#), .leaf(paneId: "unknown"))
+    }
+
     func testUnknownKindWithoutChildrenBecomesAPlaceholderLeaf() throws {
         XCTAssertEqual(try decode(#"{"kind":"widget"}"#), .leaf(paneId: "unknown"))
         XCTAssertEqual(try decode(#"{"kind":"widget","children":[]}"#), .leaf(paneId: "unknown"))
@@ -136,6 +158,12 @@ final class TreeTests: XCTestCase {
         XCTAssertThrowsError(try decode(#"{"kind":"leaf"}"#))
         XCTAssertThrowsError(try decode(#"{"kind":"tabs","children":[],"active":0}"#))
         XCTAssertThrowsError(try decode(#"{"kind":"split","direction":"diagonal","children":[],"ratios":[]}"#))
+    }
+
+    func testANodeWithNoUsableKindThrows() {
+        XCTAssertThrowsError(try decode(#"{}"#))
+        XCTAssertThrowsError(try decode(#"{"pane_id":"a"}"#))
+        XCTAssertThrowsError(try decode(#"{"kind":3}"#))
     }
 
     func testRatiosThatAreNotExactInBinaryRoundTripThroughFloat() throws {

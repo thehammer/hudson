@@ -62,7 +62,8 @@ do not know what a pane shows.
 
 ## The Swift binding
 
-Planned shape, to be confirmed by whoever builds it:
+The shape, as built for the first slice (what exists today and what does
+not is in [design.md](design.md)):
 
 ```
 Package.swift                  At the repository root, beside Cargo.toml
@@ -83,8 +84,11 @@ swift/Tests/HudsonTests/       Reads ../../fixtures
   Decoding a JSON number into `Double` reads the text, so `0.6` becomes the
   `Double` nearest 0.6, which is not the `Float` 0.6 widened. That is
   harmless for layout and wrong to compare.
-- **CI.** The repository's workflow has one job today, for Rust. The Swift
-  package needs its own: build, test, and the fixture check.
+- **CI.** The repository's workflow has a `rust` job and a `swift` job. The
+  `swift` job runs on macOS: `swift build`, then `swift test`, which includes
+  the fixture check. The "Foundation only" rule is not enforced by it, because
+  a macOS build would accept an `import os` or `import SwiftUI`. A Linux job
+  would catch that mechanically; it is not there yet.
 
 Renderer components (the containers that draw splits and tabs) are a later
 step and a separate target. They are where a UI framework, design tokens

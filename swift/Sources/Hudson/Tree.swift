@@ -18,8 +18,12 @@ public indirect enum Tree: Equatable, Sendable {
     /// fixtures hold 32-bit values. Decoding `0.6` gives the `Double` nearest
     /// 0.6, not the `Float` 0.6 widened, so compare with fixtures only after
     /// narrowing both sides to `Float`; never as `Double`s and never as text.
+    ///
+    /// The decoder does not check that `ratios` has one entry per child.
     case split(direction: Direction, children: [Tree], ratios: [Double])
 
+    /// The decoder does not check that `labels` has one entry per child or
+    /// that `active` is in range: a caller indexing by `active` must check.
     case tabs(children: [Tree], labels: [String], active: Int, region: String?)
 
     /// Leaf pane ids, left to right and depth first.
@@ -45,10 +49,28 @@ extension Tree: Decodable {
         case region
     }
 
+    /// The pane id of the leaf an unknown node becomes when it has no usable
+    /// first child. It is not an anchor of any host, but it is not unique: two
+    /// such nodes in one tree, or a real pane with this id, give duplicate ids.
+    private static let placeholderPaneId = "unknown"
+
+    /// The first child of a node, decoded the same lenient way, or `nil` if
+    /// there is none. Only the first element is decoded, so a malformed sibling
+    /// cannot lose it. A first child that is itself a malformed known node, or
+    /// `children` that is not an array, also gives `nil`: an unknown node never
+    /// throws, and one bad node inside it must not make the surface undecodable.
+    private static func firstChild(of container: KeyedDecodingContainer<Key>) -> Tree? {
+        guard var children = try? container.nestedUnkeyedContainer(forKey: .children),
+              !children.isAtEnd
+        else { return nil }
+        return try? children.decode(Tree.self)
+    }
+
     /// Decodes a stored tree. A node of a kind this version does not know
     /// never throws and never adds an anchor: it becomes its first child
-    /// (decoded the same way) if it has children, else a placeholder leaf
-    /// with pane id `"unknown"`.
+    /// (decoded the same way) if it has one that decodes, else a placeholder
+    /// leaf with pane id `"unknown"`. A node with no `kind` throws, as does a
+    /// malformed node of a known kind.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
         switch try c.decode(String.self, forKey: .kind) {
@@ -68,11 +90,7 @@ extension Tree: Decodable {
                 region: try c.decodeIfPresent(String.self, forKey: .region)
             )
         default:
-            if let first = (try? c.decode([Tree].self, forKey: .children))?.first {
-                self = first
-            } else {
-                self = .leaf(paneId: "unknown")
-            }
+            self = Tree.firstChild(of: c) ?? .leaf(paneId: Tree.placeholderPaneId)
         }
     }
 }

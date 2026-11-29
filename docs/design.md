@@ -327,14 +327,15 @@ and how to compare (structure, not bytes; ratios as 32-bit floats).
 `Error::code` and `PlacementError::code` give each refusal a stable name, so
 a fixture and a binding can name it without sharing a type.
 
-## Bindings and renderers (designed)
+## Bindings and renderers (first slice built)
 
 The core is Rust. A host or renderer in another language needs the same
 types, so the plan is a small binding per language (Swift first, then
 TypeScript), each held to the core by the fixtures above. A renderer's
-binding needs only to decode trees; a host's runs the whole model.
+binding needs only to decode trees; a host's runs the whole model. The first
+slice of the Swift binding, decoding the stored tree, is built.
 [bindings.md](bindings.md) says what a binding must do and how the Swift one
-is planned.
+is built.
 
 Renderers come after the bindings: the containers that draw a tree (splits
 and tabs), then the component vocabulary. Design tokens (colour, type,
