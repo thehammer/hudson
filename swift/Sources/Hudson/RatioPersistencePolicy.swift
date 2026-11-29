@@ -13,7 +13,7 @@ import Foundation
 /// a single pure, testable decision.
 public enum RatioPersistencePolicy {
 
-    /// The smallest share a pane may hold and still be considered a
+    /// The default smallest share a pane may hold and still be considered a
     /// deliberate choice. Below this a pane has no grabbable divider edge and
     /// effectively no visible content, so it cannot be undone by dragging.
     /// A "reset layout" action typically clears the *whole* saved set rather
@@ -32,7 +32,7 @@ public enum RatioPersistencePolicy {
     /// storage, to decide whether to trust it before the split has a real
     /// size to check a `total` against. Neither caller's other concerns
     /// (`isProgrammatic`, `total`) bear on shape, so this takes neither.
-    public static func isWellFormed(ratios: [Double]) -> Bool {
+    public static func isWellFormed(ratios: [Double], minimumShare: Double = minimumShare) -> Bool {
         ratios.count > 1 && ratios.allSatisfy { $0 >= minimumShare }
     }
 
@@ -56,11 +56,12 @@ public enum RatioPersistencePolicy {
         ratios: [Double],
         total: Double,
         isProgrammatic: Bool,
-        isUserDrag: Bool
+        isUserDrag: Bool,
+        minimumShare: Double = minimumShare
     ) -> Bool {
         guard isUserDrag else { return false }
         guard !isProgrammatic else { return false }
         guard total > 0 else { return false }
-        return isWellFormed(ratios: ratios)
+        return isWellFormed(ratios: ratios, minimumShare: minimumShare)
     }
 }

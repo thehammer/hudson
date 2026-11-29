@@ -113,3 +113,18 @@ final class RatioPersistencePolicyTests: XCTestCase {
         XCTAssertFalse(RatioPersistencePolicy.shouldPersist(ratios: [1.0], total: 800, isProgrammatic: false, isUserDrag: true))
     }
 }
+
+final class RatioPersistencePolicyParameterTests: XCTestCase {
+    func testAHigherMinimumShareRefusesARatioTheDefaultAccepts() {
+        XCTAssertTrue(RatioPersistencePolicy.shouldPersist(ratios: [0.9, 0.1], total: 800, isProgrammatic: false, isUserDrag: true))
+        XCTAssertFalse(RatioPersistencePolicy.shouldPersist(
+            ratios: [0.9, 0.1], total: 800, isProgrammatic: false, isUserDrag: true, minimumShare: 0.2
+        ))
+        XCTAssertFalse(RatioPersistencePolicy.isWellFormed(ratios: [0.9, 0.1], minimumShare: 0.2))
+    }
+
+    func testALowerMinimumShareAcceptsARatioTheDefaultRefuses() {
+        XCTAssertFalse(RatioPersistencePolicy.isWellFormed(ratios: [0.97, 0.03]))
+        XCTAssertTrue(RatioPersistencePolicy.isWellFormed(ratios: [0.97, 0.03], minimumShare: 0.02))
+    }
+}

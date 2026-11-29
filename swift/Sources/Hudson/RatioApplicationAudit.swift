@@ -111,19 +111,23 @@ public enum RatioApplicationAudit {
     /// the collapse at whatever window size needed more passes than the cap
     /// allowed.
     ///
+    /// `tolerance` and `convergenceEpsilon` default to the constants of the same
+    /// names.
+    ///
     /// The tolerance check runs **before** the sameness check: a pass that
     /// landed is a success whatever the history. Reversing that order would
     /// make a recovering split give up on the very pass it succeeded on.
     public static func progress(requested: [Double],
                                 achieved: [Double],
                                 previousAchieved: [Double]?,
-                                tolerance: Double = defaultTolerance) -> Progress {
+                                tolerance: Double = defaultTolerance,
+                                convergenceEpsilon: Double = convergenceEpsilon) -> Progress {
         guard case .missed(let worst) = outcome(
             requested: requested, achieved: achieved, tolerance: tolerance
         ) else {
             return .applied
         }
-        guard let previous = previousAchieved, isSettled(achieved, previous) else {
+        guard let previous = previousAchieved, isSettled(achieved, previous, epsilon: convergenceEpsilon) else {
             return .retry
         }
         return .converged(worstDelta: worst)
@@ -133,8 +137,8 @@ public enum RatioApplicationAudit {
     /// all-children-agree: one child still moving means the split still is.
     /// A change in child count is movement too: a tabs region gaining a child
     /// mid-flight is not "the same result twice".
-    private static func isSettled(_ achieved: [Double], _ previous: [Double]) -> Bool {
+    private static func isSettled(_ achieved: [Double], _ previous: [Double], epsilon: Double) -> Bool {
         guard achieved.count == previous.count else { return false }
-        return zip(achieved, previous).allSatisfy { abs($0 - $1) <= convergenceEpsilon }
+        return zip(achieved, previous).allSatisfy { abs($0 - $1) <= epsilon }
     }
 }

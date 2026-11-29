@@ -486,3 +486,24 @@ final class RatioApplicationAuditTests: XCTestCase {
         }
     }
 }
+
+final class RatioApplicationAuditParameterTests: XCTestCase {
+    func testATighterToleranceMissesWhatTheDefaultAccepts() {
+        XCTAssertEqual(RatioApplicationAudit.outcome(requested: [0.5, 0.5], achieved: [0.58, 0.42]), .applied)
+        XCTAssertNotEqual(
+            RatioApplicationAudit.outcome(requested: [0.5, 0.5], achieved: [0.58, 0.42], tolerance: 0.05),
+            .applied
+        )
+    }
+
+    func testAWiderConvergenceEpsilonCallsAMovingSplitSettled() {
+        let requested = [0.5, 0.5], achieved = [0.9, 0.1], previous = [0.895, 0.105]
+        XCTAssertEqual(
+            RatioApplicationAudit.progress(requested: requested, achieved: achieved, previousAchieved: previous),
+            .retry
+        )
+        guard case .converged = RatioApplicationAudit.progress(
+            requested: requested, achieved: achieved, previousAchieved: previous, convergenceEpsilon: 0.01
+        ) else { return XCTFail("a movement under the epsilon is the same result twice") }
+    }
+}
