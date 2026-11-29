@@ -18,8 +18,10 @@ Early. What exists today:
 - Placement, also in `hudson-core`: a host names regions and says which
   kind of view lives in which, an agent says "show this", and one pure
   function decides where it lands, what it reuses and what it evicts.
+- Layouts written by hand: a friendlier form of the tree for data files,
+  converted to the stored tree.
 
-Not built yet: named layouts, the content vocabulary (what a pane can show), reading back what a renderer
+Not built yet: the content vocabulary (what a pane can show), reading back what a renderer
 actually drew, asking a person a question, and the renderers themselves.
 
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
