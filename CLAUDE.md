@@ -14,6 +14,8 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   tests/rules.rs        Every rule as a test, through the public API
   tests/layout.rs       Hand-written layouts, through the public API
   tests/placement.rs    Every placement guarantee as a test, with a toy host
+  tests/fixtures.rs     Runs fixtures/ through the core; HUDSON_BLESS=1 regenerates
+fixtures/               The contract for other implementations, as JSON (README.md)
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
 ```
@@ -36,6 +38,9 @@ docs/design.md          How: what is built, what is designed, the roadmap
   on a copy.
 - **Behaviour changes come with a test** in `tests/`, named as a sentence
   stating the rule.
+- **Fixtures are blessed, never hand-edited.** Change or add an input in
+  `fixtures/`, run `HUDSON_BLESS=1 cargo test --test fixtures`, and review
+  the diff. A diff you did not expect is a behaviour change.
 - **Docs say what is built.** `docs/design.md` marks every piece Built or
   Designed; update its table and roadmap in the change that moves one.
 - **Nothing private in this repository.** It is public: no organisation,

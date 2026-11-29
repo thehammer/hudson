@@ -49,7 +49,8 @@ flowchart TB
 | Observe: what a renderer drew, read back by the agent | Designed |
 | Ask: a decision put to a person | Designed |
 | Surface profiles: input, size, role, audience | Designed |
-| Bindings for other languages, with shared fixtures | Designed |
+| Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
+| Bindings for other languages | Designed |
 | Renderers and design tokens | Designed |
 
 ## Concepts
@@ -296,13 +297,26 @@ viewing distance, its role (ambient or interactive) and its audience
 carries a sensitivity, and the rule that personal content never reaches a
 shared-room surface is enforced by the protocol.
 
+## Fixtures
+
+`fixtures/` holds the contract for every other implementation: golden trees,
+hand-written layouts with the trees they describe, sequences of changes with
+the result the rules give each step, and placement decisions. They are plain
+JSON. `hudson-core` is the reference: a test runs every input through the
+core and fails if a result differs from the file, and a deliberate change of
+behaviour is recorded by regenerating the expected results and reviewing the
+diff. [fixtures/README.md](../fixtures/README.md) says how to read each file
+and how to compare (structure, not bytes; ratios as 32-bit floats).
+
+`Error::code` and `PlacementError::code` give each refusal a stable name, so
+a fixture and a binding can name it without sharing a type.
+
 ## Bindings and renderers (designed)
 
 The core is Rust. A host or renderer in another language needs the same
 types, so the plan is a small binding per language (Swift first, then
-TypeScript) held to the core by **shared fixtures**: golden trees and golden
-change sequences that every implementation must read, write and reproduce
-exactly.
+TypeScript), each held to the core by the fixtures above. A renderer's
+binding needs only to decode trees; a host's runs the whole model.
 
 Renderers come after the bindings: the containers that draw a tree (splits
 and tabs), then the component vocabulary. Design tokens (colour, type,
@@ -326,7 +340,8 @@ content stays opaque live with the renderers.
 1. **The layout model.** The tree, its mutations and the rules. Done.
 2. **Placement into regions, and layouts written by hand.** Done.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
-   makes from it, with fixtures shared with the Rust core.
+   makes from it, held to the core by the shared fixtures. The fixtures are
+   done; the binding is not.
 4. **The first renderer components:** split and tab containers.
 5. **Content, observe and ask**, and with them surface profiles and the
    audience rule. A second host adopts Hudson here.
