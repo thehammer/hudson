@@ -25,6 +25,8 @@ Early. What exists today:
 - `fixtures/`: golden trees, change sequences and placement decisions as
   plain JSON, checked against the core. The contract for a binding in any
   other language.
+- A Swift binding (`Package.swift`, `swift/`): decodes the stored tree for a
+  renderer, checked against `fixtures/trees.json`.
 
 Not built yet: the content vocabulary (what a pane can show), reading back what a pane
 shows, asking a person a question, and the renderers themselves.
