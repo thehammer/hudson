@@ -387,11 +387,11 @@ content stays opaque live with the renderers.
 1. **The layout model.** The tree, its mutations and the rules. Done.
 2. **Placement into regions, and layouts written by hand.** Done.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
-   makes from it, held to the core by the shared fixtures. The fixtures are
-   done; the renderer's slice of the binding is built: decoding the stored tree
-   (checked against `trees.json`) and the pure layout decisions (region
-   paths, width class, change classification, layout and tab plans). A host's
-   binding is not.
+   makes from it. The fixtures are done; the renderer's slice of the binding is
+   built: decoding the stored tree (checked against `trees.json`) and the pure
+   layout decisions (region paths, width class, change classification, layout
+   and tab plans). The layout decisions are covered by the package's own
+   tests, not by fixtures. A host's binding is not built.
 4. **The first renderer components:** split and tab containers.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part

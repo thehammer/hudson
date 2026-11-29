@@ -12,7 +12,7 @@
 ///
 /// A plain value type, deliberately not modelled on any UI toolkit's size
 /// class: those types do not exist on every platform this package builds for.
-public enum WidthClass: Equatable {
+public enum WidthClass: Equatable, Sendable {
     /// One surface at a time, one strip.
     case compact
     /// Real regions, simultaneously visible.

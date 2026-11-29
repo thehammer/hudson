@@ -1,7 +1,7 @@
 // MARK: - LayoutPlan
 
 /// What a renderer should draw for a surface, at a given width.
-public enum LayoutPlan: Equatable {
+public enum LayoutPlan: Equatable, Sendable {
 
     /// One surface at a time, one strip: the whole tree flattened. This is
     /// The compact presentation: the entries are exactly what
@@ -66,7 +66,7 @@ public enum LayoutPlan: Equatable {
 /// to depth one and treating everything below as a leaf — produces a
 /// plausible-looking layout that silently loses panes, which is why
 /// `LayoutPlanTests` asserts the SHAPE rather than the leaf count.
-public indirect enum RegionNode: Equatable {
+public indirect enum RegionNode: Equatable, Sendable {
 
     /// Several regions side by side. `shares` is NOT the wire's `ratios`: it
     /// always has exactly one element per child, every element is strictly
@@ -89,7 +89,7 @@ public indirect enum RegionNode: Equatable {
 }
 
 /// One tab of a `.tabbed` region.
-public struct RegionTab: Equatable {
+public struct RegionTab: Equatable, Sendable {
 
     /// This tab's strip entry — the same `TabPlanEntry` type the compact
     /// strip is built from, so a renderer draws a region's strip and
@@ -111,7 +111,7 @@ public struct RegionTab: Equatable {
 }
 
 /// A region and the panes it hosts, for keying per-region state.
-public struct RegionMembership: Equatable {
+public struct RegionMembership: Equatable, Sendable {
     public let path: String
     public let paneIds: [String]
 
@@ -192,10 +192,10 @@ private func regionNode(
             // a stable label, which must not change just because the
             // user switched which nested tab is frontmost, the same
             // reason `active` is ignored two lines above for this node's own
-            // tabs. Empty only for a degenerate empty `tabs` node, which has
-            // no leaf to name.
+            // tabs. Empty for a degenerate empty `tabs` node (no leaf to
+            // name), or when the representative leaf's own pane id is empty.
             let representative = firstPaneId(of: region) ?? ""
-            // A degenerate empty `tabs` node has no representative to ask about.
+            // An empty id (see above) is never asked about: the neutral fallback.
             let label = index < labels.count
                 ? labels[index]
                 : (representative.isEmpty ? nil : caption(representative)) ?? TabPlan.fallbackCaption

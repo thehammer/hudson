@@ -178,4 +178,15 @@ final class LayoutChangeClassifierTests: XCTestCase {
         )
         XCTAssertEqual(LayoutChangeClassifier.classify(old: old, new: new), .activeTabOnly(paths: ["root.1.0"]))
     }
+
+    // MARK: - region rename
+
+    func testRegionOnlyChangeOnATabsNodeIsContentOnlyNotIdentical() {
+        func named(_ region: String?) -> Tree {
+            .tabs(children: [leaf("a"), leaf("b")], labels: [], active: 0, region: region)
+        }
+        let change = LayoutChangeClassifier.classify(old: named("one"), new: named("two"))
+        XCTAssertNotEqual(change, .identical, "the trees are not equal, so this is not identical")
+        XCTAssertEqual(change, .contentOnly, "region paths are positional: a rename is content-only")
+    }
 }

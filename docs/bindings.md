@@ -57,6 +57,10 @@ values in, a plan out, and no view hierarchy anywhere near them. That is
 the only form in which those decisions can be tested without a device, and
 some devices cannot be tested any other way.
 
+A region rename is content-only: region paths are positional, so a tabs node
+whose `region` name alone changed is the same region at the same path. A
+renderer that keys state by region NAME must handle a rename itself.
+
 Such functions take what they need from the host as parameters and never
 reach for it: the anchor's pane id; a way to ask for a pane's caption. They
 do not know what a pane shows.
