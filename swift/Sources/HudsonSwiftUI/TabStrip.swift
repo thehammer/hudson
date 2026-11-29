@@ -7,6 +7,8 @@ import Hudson
 /// compact presentation (one strip for the whole tree) and each tabbed region
 /// of the wide one share it.
 public struct TabStrip: View {
+    @Environment(\.containerStyle) private var style
+
     public let entries: [TabPlanEntry]
     public let frontmostPaneId: String
     /// A one-line caption beneath the strip. `nil` or empty draws nothing.
@@ -40,8 +42,8 @@ public struct TabStrip: View {
 
             if let caption, !caption.isEmpty {
                 Text(caption)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .font(style.captionFont)
+                    .foregroundStyle(style.captionColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.horizontal, 12)
@@ -59,21 +61,21 @@ public struct TabStrip: View {
         } label: {
             HStack(spacing: 4) {
                 Text(entry.label)
-                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                    .font(selected ? style.selectedLabelFont : style.labelFont)
                     .lineLimit(1)
-                    .foregroundStyle(selected ? .primary : .secondary)
+                    .foregroundStyle(selected ? style.selectedLabelColor : style.labelColor)
 
                 // Always present and toggled by opacity: a dot appearing must
                 // never reflow the strip.
                 Circle()
-                    .fill(Color.accentColor)
+                    .fill(style.indicatorColor)
                     .frame(width: 6, height: 6)
                     .opacity(unread ? 1 : 0)
                     .accessibilityHidden(!unread)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(selected ? Color.accentColor.opacity(0.15) : Color.clear)
+            .background(selected ? style.selectedTabBackground : Color.clear)
         }
         .buttonStyle(.plain)
     }

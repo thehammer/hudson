@@ -8,6 +8,8 @@ import Hudson
 /// `selection`. Every size comes from the node's `shares`, through
 /// `SplitExtents`.
 public struct RegionContainer<Pane: View>: View {
+    @Environment(\.containerStyle) private var style
+
     public let node: RegionNode
     public let selection: RegionSelection
     public let pane: (String) -> Pane
@@ -44,7 +46,7 @@ public struct RegionContainer<Pane: View>: View {
             let extents = SplitExtents.extents(
                 span: Double(span),
                 shares: shares,
-                dividerThickness: 1,
+                dividerThickness: style.dividerThickness,
                 count: children.count
             )
             // Each region is sized on the split's axis and fills the cross
@@ -74,10 +76,10 @@ public struct RegionContainer<Pane: View>: View {
     /// area.
     private func divider(_ axis: Axis) -> some View {
         Rectangle()
-            .fill(Color.secondary.opacity(0.25))
+            .fill(style.dividerColor)
             .frame(
-                width: axis == .vertical ? 1 : nil,
-                height: axis == .horizontal ? 1 : nil
+                width: axis == .vertical ? style.dividerThickness : nil,
+                height: axis == .horizontal ? style.dividerThickness : nil
             )
             .frame(maxHeight: axis == .vertical ? .infinity : nil)
             .frame(maxWidth: axis == .horizontal ? .infinity : nil)
