@@ -28,6 +28,10 @@ swift/Sources/Hudson/   The Swift binding: Foundation only
   LayoutChangeClassifier.swift  How a new tree differs from the one rendered
   LayoutPlan.swift      layoutPlan: tree + width -> strip or regions; LayoutRegions
   TabPlan.swift         The compact strip's entries; anchor first, captions by lookup
+  RenderPlan.swift      PaneRenderPlan: what a drawn tree must contain, by path
+  RatioSolver.swift     Divider positions from ratios; refuses at zero size
+  RatioPersistencePolicy.swift  Whether a set of ratios is a choice worth saving
+  RatioApplicationAudit.swift   Whether ratios landed, and whether to retry
 swift/Tests/HudsonTests/ Checks the binding against fixtures/; every layout decision as a test
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap

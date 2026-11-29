@@ -53,7 +53,7 @@ flowchart TB
 | Surface profiles: input, size, role, audience | Designed |
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
 | Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
-| Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan) | Built (`swift/Sources/Hudson/`) |
+| Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan, render plan, split ratios: divider positions, persistence policy, application audit) | Built (`swift/Sources/Hudson/`) |
 | Swift binding, a host's binding. Bindings for other languages | Designed |
 | Renderers and design tokens | Designed |
 
@@ -390,9 +390,11 @@ content stays opaque live with the renderers.
    makes from it. The fixtures are done; the renderer's slice of the binding is
    built: decoding the stored tree (checked against `trees.json`) and the pure
    layout decisions (region paths, width class, change classification, layout
-   and tab plans). The layout decisions are covered by the package's own
+   and tab plans, the render plan, and the split ratio arithmetic: divider
+   positions, whether to persist ratios, whether they landed). The layout decisions are covered by the package's own
    tests, not by fixtures. A host's binding is not built.
-4. **The first renderer components:** split and tab containers.
+4. **The first renderer components:** split and tab containers. Their pure
+   decisions are already built (step 3); the views that draw them are not.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
    of observe (what each renderer drew) and the bookkeeping of ask are done.
