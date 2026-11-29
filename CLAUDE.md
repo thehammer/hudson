@@ -8,8 +8,10 @@ Hudson is a display layer that agents can work with. See `README.md`.
 crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   src/tree.rs           Tree (the pane tree), Direction, Position, the mutations
   src/rules.rs          Rules, Author, Error, the checked change of layout, PaneDiff
+  src/placement.rs      PlacementRules, View, ViewState, place, Placement, focus order
   tests/tree.rs         The tree and every mutation as a test, through the public API
   tests/rules.rs        Every rule as a test, through the public API
+  tests/placement.rs    Every placement guarantee as a test, with a toy host
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
 ```

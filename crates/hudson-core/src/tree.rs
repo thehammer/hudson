@@ -166,28 +166,154 @@ impl Tree {
     /// the leaf was found. Does not check that `pane_id` is new: see
     /// [`Tree::create_pane`].
     pub fn split_leaf(&mut self, relative_to: &str, position: Position, pane_id: &str) -> bool {
+        self.insert_beside(relative_to, position, &[0.5, 0.5], Tree::leaf(pane_id))
+    }
+
+    /// Replace the leaf `relative_to` with a split of that leaf and `node`,
+    /// with `node` on the side `position` names and `ratios` in child order.
+    /// Returns whether the leaf was found; the tree is unchanged when it was
+    /// not.
+    pub fn insert_beside(
+        &mut self,
+        relative_to: &str,
+        position: Position,
+        ratios: &[f32],
+        node: Tree,
+    ) -> bool {
         match self {
-            Tree::Leaf { pane_id: id } => {
-                if id != relative_to {
+            Tree::Leaf { pane_id } => {
+                if pane_id != relative_to {
                     return false;
                 }
-                let original = Tree::leaf(id.clone());
-                let new_leaf = Tree::leaf(pane_id);
+                let original = Tree::leaf(pane_id.clone());
                 let children = if position.new_pane_first() {
-                    vec![new_leaf, original]
+                    vec![node, original]
                 } else {
-                    vec![original, new_leaf]
+                    vec![original, node]
                 };
                 *self = Tree::Split {
                     direction: position.direction(),
                     children,
-                    ratios: vec![0.5, 0.5],
+                    ratios: ratios.to_vec(),
                 };
                 true
             }
-            Tree::Split { children, .. } | Tree::Tabs { children, .. } => children
-                .iter_mut()
-                .any(|child| child.split_leaf(relative_to, position, pane_id)),
+            Tree::Split { children, .. } | Tree::Tabs { children, .. } => {
+                for child in children.iter_mut() {
+                    if child.insert_beside(relative_to, position, ratios, node.clone()) {
+                        return true;
+                    }
+                }
+                false
+            }
+        }
+    }
+
+    // ── regions ──────────────────────────────────────────────────────────────
+
+    /// A tabs node that is the region `region`, from an ordered
+    /// `(pane_id, label)` list. `active` is clamped to the last tab.
+    pub fn region_tabs(region: &str, tabs: &[(String, String)], active: usize) -> Self {
+        Tree::Tabs {
+            children: tabs
+                .iter()
+                .map(|(pane_id, _)| Tree::leaf(pane_id.clone()))
+                .collect(),
+            labels: tabs.iter().map(|(_, label)| label.clone()).collect(),
+            active: active.min(tabs.len().saturating_sub(1)),
+            region: Some(region.to_string()),
+        }
+    }
+
+    /// The tabs node that is the region `region`, if the tree has one.
+    pub fn region(&self, region: &str) -> Option<&Tree> {
+        match self {
+            Tree::Tabs {
+                region: Some(name), ..
+            } if name == region => Some(self),
+            Tree::Split { children, .. } | Tree::Tabs { children, .. } => {
+                children.iter().find_map(|c| c.region(region))
+            }
+            Tree::Leaf { .. } => None,
+        }
+    }
+
+    /// Replace the region `region`'s tabs node with `replacement`. Returns
+    /// false, and changes nothing, when the tree has no such region.
+    pub fn replace_region(&mut self, region: &str, replacement: Tree) -> bool {
+        if matches!(self, Tree::Tabs { region: Some(name), .. } if name == region) {
+            *self = replacement;
+            return true;
+        }
+        match self {
+            Tree::Split { children, .. } | Tree::Tabs { children, .. } => {
+                for child in children.iter_mut() {
+                    if child.replace_region(region, replacement.clone()) {
+                        return true;
+                    }
+                }
+                false
+            }
+            Tree::Leaf { .. } => false,
+        }
+    }
+
+    /// Remove the region `region`'s tabs node. The split that held it loses
+    /// that child (its ratios renormalised), and a split or tabs node left
+    /// with one child becomes that child. Returns false when the tree has no
+    /// such region, and when the region is the whole tree (nothing would be
+    /// left).
+    pub fn remove_region(&mut self, region: &str) -> bool {
+        self.remove_where(
+            &|node| matches!(node, Tree::Tabs { region: Some(name), .. } if name == region),
+        )
+    }
+
+    /// Remove the first node below the root that satisfies `pred`. Its parent
+    /// split's ratios are renormalised, and a split or tabs node left with
+    /// one child becomes that child. Returns whether a node was removed; the
+    /// root itself never is.
+    pub fn remove_where(&mut self, pred: &dyn Fn(&Tree) -> bool) -> bool {
+        let (children, ratios) = match self {
+            Tree::Split {
+                children, ratios, ..
+            } => (children, Some(ratios)),
+            Tree::Tabs { children, .. } => (children, None),
+            Tree::Leaf { .. } => return false,
+        };
+
+        if let Some(index) = children.iter().position(pred) {
+            children.remove(index);
+            if let Some(ratios) = ratios {
+                if index < ratios.len() {
+                    ratios.remove(index);
+                }
+                let sum: f32 = ratios.iter().sum();
+                if sum > 0.0 {
+                    ratios.iter_mut().for_each(|r| *r /= sum);
+                }
+            }
+            self.collapse_single_child();
+            return true;
+        }
+
+        let removed = children.iter_mut().any(|child| child.remove_where(pred));
+        if removed {
+            self.collapse_single_child();
+        }
+        removed
+    }
+
+    /// A split or tabs node left holding exactly one child becomes that child.
+    fn collapse_single_child(&mut self) {
+        let only = match self {
+            Tree::Split { children, .. } | Tree::Tabs { children, .. } if children.len() == 1 => {
+                Some(children.remove(0))
+            }
+            _ => None,
+        };
+        if let Some(child) = only {
+            *self = child;
         }
     }
 

@@ -3,7 +3,7 @@
 How Hudson works, what is built and what is only designed. For the why, see
 [vision.md](vision.md).
 
-Last updated 2026-11-28.
+Last updated 2026-11-29.
 
 ## At a glance
 
@@ -42,7 +42,9 @@ flowchart TB
 | Mutations: create a pane, remove a leaf, close a tab, apply ratios | Built (`hudson-core::tree`) |
 | Layout rules: anchor, protected panes, reserved ids, pinned pane | Built (`hudson-core::rules`) |
 | Checked change of layout (`Rules::apply`), whole tree or ratio map | Built (`hudson-core::rules`) |
-| Declarative layouts and placement into named regions | Designed |
+| Region operations on the tree: find, build, replace, remove, insert beside | Built (`hudson-core::tree`) |
+| Placement into named regions (`place`), its rules as data, applying a placement | Built (`hudson-core::placement`) |
+| Named layouts: a whole layout written as data | Designed |
 | Content vocabulary: what a pane can show | Designed |
 | Observe: what a renderer drew, read back by the agent | Designed |
 | Ask: a decision put to a person | Designed |
@@ -59,6 +61,8 @@ flowchart TB
 | **Pane** | A leaf of the layout, with an id unique on its surface |
 | **Anchor** | The one pane a surface always has, never behind a tab |
 | **Region** | A named tabs node a host places panes into |
+| **View** | Something a host can show in a pane: a kind and an identity |
+| **Subject** | What a region is currently about |
 | **Rules** | What a host requires of a layout whoever writes it |
 | **Content** | What a pane shows; it travels apart from the layout |
 | **Renderer** | Draws a surface on a device and reports what it drew |
@@ -158,17 +162,69 @@ everything else, in its edge.
 - **Its own error codes**, mapped from `hudson_core::Error`.
 - **What feeds each pane.**
 
-## Declarative layouts and regions (designed)
+## Placement
 
-Agents should not have to place every pane by hand. Two things are planned
-on top of the tree.
+An agent should not have to place every pane by hand. A host names
+**regions** and says which kind of view lives in which; an agent says *show
+this*; `placement::place` decides where it lands.
 
-- **Named layouts.** A layout written as data, with the panes it needs and
-  what feeds each, applied in one call.
-- **Placement into regions.** A host names regions ("detail") and says what
-  kind of thing goes where. An agent then says *show this*, and placement
-  decides the region, reuses a tab that already shows it, and evicts the
-  least recently viewed when a region is full.
+```text
+place(&PlacementRules, &ViewState<V>, &V) -> Result<Placement, PlacementError>
+```
+
+**The rules are data.** `PlacementRules` has two maps. A region is tabbed or
+a single pane, may have a tab cap and an eviction policy, and lists the ways
+it can be created when the tree lacks it. A kind of view has one home region,
+an `order` among that region's tabs, and may have a fixed pane id or be
+pinned. The types deserialise, so a host can keep its rules in a file a
+person can edit; `validate` refuses a rule set the engine could only act on
+by guessing.
+
+**A host describes its views with one trait.** `View` gives the engine a
+kind (the key its rule is filed under), a sort key, a caption and a scope.
+Equality is identity: two shows of equal views are the same tab.
+
+**The state is derived.** `ViewState` is what a host reads off its tree and
+what its panes show: the tabs of each region, which is in front, which are
+pinned, how recently each was focused. Nothing new is stored. A tab the host
+does not recognise (made by hand, say) is still counted, ordered and
+evictable; it is only never reused.
+
+What `place` guarantees:
+
+| Guarantee | How |
+| --- | --- |
+| A home region | A view's region comes from the rules; if the tree lacks it, the placement says how to create it, from the first candidate whose pane is live |
+| One view, one tab | An equal view already live is reused and brought to the front |
+| Position follows content | A new tab goes at `(order, sort key)`, never by arrival |
+| A cap with a stated victim | A full region evicts the least recently focused tab that is neither in front nor pinned; if there is none, it runs one over |
+| The shown view is in front | Always, new or reused |
+| A new subject clears the old | See below |
+| Determinism | New panes are `<prefix>.<n>` for the smallest free `n`; no clock, randomness or hash order |
+
+**Subjects.** A region often holds what is being looked at about one thing.
+A view's `Scope` says how it relates to that: it is *of* a subject, it
+*follows* whichever subject is current, or it *stands* apart. Showing a view
+of a different subject closes the views of the old one and the views that
+followed it; standing views and unrecognised tabs stay.
+`reset_for_subject_change` names the same stale views when the subject
+changes without a show.
+
+**A placement is an intent.** It carries the region's whole resulting tab
+order, captions and front tab, plus what it evicted and closed.
+`Placement::apply` transcribes it into a tree and decides nothing; the host
+then checks that tree against its `Rules` like any other layout. A placement
+that no longer fits the tree (it moved on since the decision) is refused and
+the tree is unchanged.
+
+Focus order is the one thing that is not derivable. `touch_focus` and
+`seed_focus` keep it as a plain list a host holds in memory; a host that
+loses it evicts in tab order.
+
+## Named layouts (designed)
+
+A whole layout written as data, with the panes it needs and what feeds each,
+applied in one call.
 
 ## Content (designed)
 
@@ -246,7 +302,7 @@ content stays opaque live with the renderers.
 ## Roadmap
 
 1. **The layout model.** The tree, its mutations and the rules. Done.
-2. **Declarative layouts and placement into regions.**
+2. **Placement into regions.** Done. Named layouts follow.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
    makes from it, with fixtures shared with the Rust core.
 4. **The first renderer components:** split and tab containers.

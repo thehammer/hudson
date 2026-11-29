@@ -15,9 +15,11 @@ Early. What exists today:
   changes an agent or a host can make to it, and the rules a host sets so
   that no change loses what must stay on screen. Extracted from a system
   that has run it in production for agent-arranged workspaces.
+- Placement, also in `hudson-core`: a host names regions and says which
+  kind of view lives in which, an agent says "show this", and one pure
+  function decides where it lands, what it reuses and what it evicts.
 
-Not built yet: declarative layouts and placement into named regions, the
-content vocabulary (what a pane can show), reading back what a renderer
+Not built yet: named layouts, the content vocabulary (what a pane can show), reading back what a renderer
 actually drew, asking a person a question, and the renderers themselves.
 
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
