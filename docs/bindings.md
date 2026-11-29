@@ -1,0 +1,102 @@
+# Bindings
+
+How an implementation of Hudson's layout model in another language is
+built and held to the core. [design.md](design.md) says where bindings sit in
+the whole; [../fixtures/README.md](../fixtures/README.md) is the contract a
+binding is checked against.
+
+Last updated 2026-11-29. No binding exists yet. The first is Swift.
+
+## Two sizes of binding
+
+| | A renderer's binding | A host's binding |
+| --- | --- | --- |
+| Who needs it | Code that draws a surface | Code that owns surfaces and runs agents |
+| What it does | Decodes trees; makes its own layout decisions from them | Runs the whole model: mutations, rules, placement, observe |
+| Fixtures it must pass | `trees.json` | All of them |
+| First one | Swift | TypeScript |
+
+Start with the small one. A renderer never writes a tree, checks a rule or
+places a view: a host does those, and tells the renderer the result.
+
+## What every binding does
+
+- **Decodes the stored tree** as [design.md](design.md) describes it: `leaf`,
+  `split`, `tabs`, told apart by `kind`.
+- **Keeps `region`.** A tabs node may carry the name of the region it is. A
+  type that cannot hold it cannot be checked against the fixtures, and a
+  renderer will want it to key per-region state.
+- **Lists pane ids** left to right, depth first.
+- **Treats ratios as 32-bit.** A binding may hold them in a wider type for
+  its own arithmetic, but compares them with the fixtures after narrowing,
+  never as wider values and never as text.
+- **Stays pure.** No logging, no I/O, no clock, no UI framework in the
+  binding's core. What goes wrong is returned to the caller.
+- **Uses Hudson's words.** Host, surface, pane, anchor, region. The host
+  that adopts the binding maps its own names on at its edge, with aliases
+  where that keeps its call sites still.
+
+## What a renderer's binding adds
+
+**It never fails on a node kind it does not know.** A renderer may be older
+than the host that feeds it. One unknown node must not make a whole surface
+undecodable, so the decoder degrades: the unknown node becomes its first
+child if it has children, else a placeholder leaf. It must not invent a
+second anchor. The core is strict here and a renderer is lenient, on
+purpose: a host writes trees and must be right; a renderer reads them and
+must show something.
+
+**Its layout decisions are pure functions of the tree.** What a renderer
+decides from a tree (which regions exist at this width, what order a strip
+of tabs runs in, whether a new tree is a re-arrangement or a replacement of
+the old one) should be written as functions with the tree and a few plain
+values in, a plan out, and no view hierarchy anywhere near them. That is
+the only form in which those decisions can be tested without a device, and
+some devices cannot be tested any other way.
+
+Such functions take what they need from the host as parameters and never
+reach for it: the anchor's pane id; a way to ask for a pane's caption. They
+do not know what a pane shows.
+
+## The Swift binding
+
+Planned shape, to be confirmed by whoever builds it:
+
+```
+Package.swift                  At the repository root, beside Cargo.toml
+swift/Sources/Hudson/          The binding. Foundation only
+swift/Tests/HudsonTests/       Reads ../../fixtures
+```
+
+- **`Package.swift` must be at the root.** A package consumed by URL is
+  found there and nowhere else. It can point its targets at `swift/…` with
+  `path:`.
+- **Foundation only.** No `os`, no `SwiftUI`, no `AppKit` or `UIKit`. Such a
+  package also builds on Linux, so its tests can run in the same kind of CI
+  job as the Rust core's.
+- **Decodable first.** Nothing needs to encode a tree until a host is
+  written in Swift.
+- **Ratios as `Double` in the API** if the renderers that use it do their
+  arithmetic in `Double`; narrowed to `Float` when compared with fixtures.
+  Decoding a JSON number into `Double` reads the text, so `0.6` becomes the
+  `Double` nearest 0.6, which is not the `Float` 0.6 widened. That is
+  harmless for layout and wrong to compare.
+- **CI.** The repository's workflow has one job today, for Rust. The Swift
+  package needs its own: build, test, and the fixture check.
+
+Renderer components (the containers that draw splits and tabs) are a later
+step and a separate target. They are where a UI framework, design tokens
+and the translucent-chrome surface come in; the binding stays free of all
+three.
+
+## When a binding and the core disagree
+
+The core is the reference and the fixtures are its word. If a binding
+disagrees with a fixture, the binding is wrong. If the fixture looks wrong,
+that is a bug in the core: fix it there, bless the fixtures, and review the
+diff. Do not edit an expected result to make a binding pass.
+
+A fixture that a binding cannot express (a rule about comparison that turns
+out not to be enough, a case the format cannot say) is worth an issue of its
+own: the README's comparison rules have not yet been tried by a second
+language.
