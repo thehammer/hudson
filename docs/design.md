@@ -254,10 +254,10 @@ That wrapper stays with the host until the content vocabulary exists.
 
 What a pane shows is separate from where it is. The design has three parts.
 
-**Open question.** [prior-art.md](prior-art.md) finds that described-interface
-vocabularies already exist and recommends carrying one in a pane before
-designing Hudson's own. The first part below is the fallback if none fits,
-not a decision already taken.
+**Open question.** [content.md](content.md) evaluates carrying an existing
+described-interface format (A2UI) in a pane and recommends it, subject to a
+spike, in place of designing a vocabulary here. Until that is decided, the
+first part below is the fallback, not the plan.
 
 - **A component vocabulary.** A small set of typed components (text, number,
   status, image, list, table, and layout primitives such as stack, row and

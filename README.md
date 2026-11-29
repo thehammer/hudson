@@ -33,7 +33,8 @@ shows, asking a person a question, and the renderers themselves.
 is the how, with what is built, what is designed and the roadmap.
 [docs/bindings.md](docs/bindings.md) is for whoever writes an implementation
 in another language. [docs/prior-art.md](docs/prior-art.md) is what else
-exists and what Hudson should reuse.
+exists and what Hudson should reuse. [docs/content.md](docs/content.md)
+evaluates one of those for what a pane shows.
 
 ## Ideas
 
