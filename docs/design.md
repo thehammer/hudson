@@ -52,7 +52,8 @@ flowchart TB
 | Surface profiles: input, size, role, audience | Designed |
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
 | Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
-| Swift binding, the rest: a renderer's layout decisions; a host's binding. Bindings for other languages | Designed |
+| Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan) | Built (`swift/Sources/Hudson/`) |
+| Swift binding, a host's binding. Bindings for other languages | Designed |
 | Renderers and design tokens | Designed |
 
 ## Concepts
@@ -332,13 +333,14 @@ and how to compare (structure, not bytes; ratios as 32-bit floats).
 `Error::code` and `PlacementError::code` give each refusal a stable name, so
 a fixture and a binding can name it without sharing a type.
 
-## Bindings and renderers (first slice built)
+## Bindings and renderers (renderer's slice built)
 
 The core is Rust. A host or renderer in another language needs the same
 types, so the plan is a small binding per language (Swift first, then
 TypeScript), each held to the core by the fixtures above. A renderer's
-binding needs only to decode trees; a host's runs the whole model. The first
-slice of the Swift binding, decoding the stored tree, is built.
+binding needs only to decode trees and make its layout decisions from them; a
+host's runs the whole model. The renderer's slice of the Swift binding, decoding
+the stored tree and the pure layout decisions, is built.
 [bindings.md](bindings.md) says what a binding must do and how the Swift one
 is built.
 
@@ -365,9 +367,10 @@ content stays opaque live with the renderers.
 2. **Placement into regions, and layouts written by hand.** Done.
 3. **A Swift binding** for the tree and the pure layout decisions a renderer
    makes from it, held to the core by the shared fixtures. The fixtures are
-   done; the first slice of the binding (decoding the stored tree, checked
-   against `trees.json`) is built. The renderer's pure layout decisions and
-   a host's binding are not.
+   done; the renderer's slice of the binding is built: decoding the stored tree
+   (checked against `trees.json`) and the pure layout decisions (region
+   paths, width class, change classification, layout and tab plans). A host's
+   binding is not.
 4. **The first renderer components:** split and tab containers.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
