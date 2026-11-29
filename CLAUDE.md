@@ -19,8 +19,14 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   tests/fixtures.rs     Runs fixtures/ through the core; HUDSON_BLESS=1 regenerates
 fixtures/               The contract for other implementations, as JSON (README.md)
 Package.swift           The Swift package, at the root so it can be found by URL
-swift/Sources/Hudson/   The Swift binding: decodes the stored tree. Foundation only
-swift/Tests/HudsonTests/ Checks the binding against fixtures/
+swift/Sources/Hudson/   The Swift binding: Foundation only
+  Tree.swift            Decodes the stored tree
+  RegionPath.swift      The root-relative path convention for a node
+  WidthClass.swift      Compact or regular: the one branch in a presentation
+  LayoutChangeClassifier.swift  How a new tree differs from the one rendered
+  LayoutPlan.swift      layoutPlan: tree + width -> strip or regions; LayoutRegions
+  TabPlan.swift         The compact strip's entries; anchor first, captions by lookup
+swift/Tests/HudsonTests/ Checks the binding against fixtures/; every layout decision as a test
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
 docs/bindings.md        What a binding in another language must do; the Swift plan

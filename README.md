@@ -26,7 +26,8 @@ Early. What exists today:
   plain JSON, checked against the core. The contract for a binding in any
   other language.
 - A Swift binding (`Package.swift`, `swift/`): decodes the stored tree for a
-  renderer, checked against `fixtures/trees.json`.
+  renderer, checked against `fixtures/trees.json`, and makes a renderer's pure
+  layout decisions from it (layout plan, tab plan, change classification).
 
 Not built yet: the content vocabulary (what a pane can show), reading back what a pane
 shows, asking a person a question, and the renderers themselves.
