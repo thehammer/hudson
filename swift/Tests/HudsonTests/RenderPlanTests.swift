@@ -34,20 +34,20 @@ final class PaneRenderPlanTests: XCTestCase {
     // MARK: 1. Plain leaf tree
 
     func testAPlainLeafTreeProducesASingleRootLeafAndNothingElse() {
-        let plan = PaneRenderPlan.build(from: leaf("repl"))
-        XCTAssertEqual(plan.leafPaths, ["root": "repl"])
+        let plan = PaneRenderPlan.build(from: leaf("main"))
+        XCTAssertEqual(plan.leafPaths, ["root": "main"])
         XCTAssertEqual(plan.splitPaths, [])
         XCTAssertEqual(plan.tabsNodes, [])
-        XCTAssertEqual(plan.paneIds, ["repl"])
+        XCTAssertEqual(plan.paneIds, ["main"])
     }
 
     // MARK: 2. Nested split
 
     func testATwoChildSplitProducesOneSplitPathAndTwoIndexedLeafPaths() {
-        let tree = split(.vertical, [leaf("queue"), leaf("repl")], [0.6, 0.4])
+        let tree = split(.vertical, [leaf("list"), leaf("main")], [0.6, 0.4])
         let plan = PaneRenderPlan.build(from: tree)
         XCTAssertEqual(plan.splitPaths, ["root"])
-        XCTAssertEqual(plan.leafPaths, ["root.0": "queue", "root.1": "repl"])
+        XCTAssertEqual(plan.leafPaths, ["root.0": "list", "root.1": "main"])
         XCTAssertEqual(plan.tabsNodes, [])
     }
 
@@ -72,10 +72,10 @@ final class PaneRenderPlanTests: XCTestCase {
         // second slot.
         let tree = split(.vertical, [
             split(.horizontal, [
-                leaf("queue"),
+                leaf("list"),
                 tabs([leaf("detail.0"), leaf("detail.1")], ["Conversation", "Diff"], active: 1),
             ], [0.5, 0.5]),
-            leaf("repl"),
+            leaf("main"),
         ], [0.6, 0.4])
 
         let plan = PaneRenderPlan.build(from: tree)
@@ -90,10 +90,10 @@ final class PaneRenderPlanTests: XCTestCase {
         ])
         XCTAssertEqual(plan.splitPaths, ["root", "root.0"], "split paths must be depth-first: outer split before the nested one")
         XCTAssertEqual(plan.leafPaths, [
-            "root.0.0": "queue",
+            "root.0.0": "list",
             "root.0.1.tab0": "detail.0",
             "root.0.1.tab1": "detail.1",
-            "root.1": "repl",
+            "root.1": "main",
         ])
     }
 
