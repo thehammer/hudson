@@ -20,6 +20,7 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
 fixtures/               The contract for other implementations, as JSON (README.md)
 docs/vision.md          Why: a display agents can work with
 docs/design.md          How: what is built, what is designed, the roadmap
+docs/bindings.md        What a binding in another language must do; the Swift plan
 ```
 
 ## Rules
