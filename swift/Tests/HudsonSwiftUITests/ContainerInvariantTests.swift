@@ -55,6 +55,23 @@ final class ContainerInvariantTests: XCTestCase {
         XCTAssertFalse(source.contains("ScrollView"), "RegionContainer draws a strip of its own")
     }
 
+    // MARK: - The selected tab's highlight stays inside the tab
+
+    // `ImageRenderer` has no safe area, so this is pinned by the source: a
+    // `.background(_: ShapeStyle)` ignores safe-area edges by default and would
+    // paint the selected tab under a title bar.
+    func testTheSelectedTabBackgroundDoesNotIgnoreTheSafeArea() throws {
+        let source = try Self.source("TabStrip.swift")
+        let range = try XCTUnwrap(source.range(of: "style.selectedTabBackground"))
+        let before = source[..<range.lowerBound]
+        let start = try XCTUnwrap(before.range(of: ".background(", options: .backwards))
+        let call = source[start.lowerBound...].prefix(160)
+        XCTAssertTrue(
+            call.filter { !$0.isWhitespace }.contains("ignoresSafeAreaEdges:[]"),
+            "the selected tab's background ignores the safe area"
+        )
+    }
+
     // MARK: -
 
     private static func source(_ name: String, file: StaticString = #filePath) throws -> String {

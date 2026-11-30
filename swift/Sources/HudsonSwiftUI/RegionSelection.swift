@@ -9,6 +9,16 @@
 /// closures), or rebuild the `RegionContainer` from a parent view that itself
 /// depends on the state. State read from somewhere SwiftUI does not observe
 /// will not refresh the containers.
+///
+/// Who gives the keyboard to a pane. Hudson tells each pane whether it is
+/// frontmost (`EnvironmentValues.isFrontmostPane`) and disables a hidden tab's
+/// SwiftUI content, so a hidden SwiftUI control cannot keep focus. Hudson never
+/// moves focus itself, and it cannot reach a platform view (AppKit or UIKit)
+/// a pane is built on. The host hears `select(regionPath, paneId)`; when the
+/// pane it then shows sees `isFrontmostPane` become `true` following a
+/// selection, the host's pane takes the keyboard if the host wants that. A
+/// pane backed by a platform view resigns first responder when the value
+/// becomes `false`.
 public struct RegionSelection {
 
     /// The frontmost pane of the region at `regionPath`, given the pane ids

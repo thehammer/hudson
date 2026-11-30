@@ -75,7 +75,10 @@ public struct TabStrip: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(selected ? style.selectedTabBackground : Color.clear)
+            .background(
+                selected ? style.selectedTabBackground : Color.clear,
+                ignoresSafeAreaEdges: []
+            )
         }
         .buttonStyle(.plain)
     }

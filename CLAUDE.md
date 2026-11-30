@@ -34,6 +34,7 @@ swift/Sources/Hudson/   The Swift binding: Foundation only
   RatioPersistencePolicy.swift  Whether a set of ratios is a choice worth saving
   RatioApplicationAudit.swift   Whether ratios landed, and whether to retry
 swift/Sources/HudsonSwiftUI/  The SwiftUI renderer (macOS and iOS only; not built on Linux)
+  FrontmostPane.swift   isFrontmostPane: whether a pane is frontmost, down the tree
   RegionContainer.swift  Draws a RegionNode: splits, tabbed regions, leaves
   TabStrip.swift        A region's strip of tabs, public on its own
   RegionSelection.swift The host's per-region state, as closures
