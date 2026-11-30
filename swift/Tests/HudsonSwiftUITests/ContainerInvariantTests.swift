@@ -80,7 +80,9 @@ final class ContainerInvariantTests: XCTestCase {
     func testTheWholeTabIsTheHitArea() throws {
         let source = try Self.source("TabStrip.swift")
         let range = try XCTUnwrap(source.range(of: "style.selectedTabBackground"))
-        let end = try XCTUnwrap(source[range.upperBound...].range(of: ".buttonStyle("))
+        // The label closure ends at the first closing brace after its
+        // background, so a content shape on the button itself does not count.
+        let end = try XCTUnwrap(source[range.upperBound...].range(of: "}"))
         let label = source[range.upperBound..<end.lowerBound]
         XCTAssertTrue(
             label.filter { !$0.isWhitespace }.contains(".contentShape(Rectangle())"),
