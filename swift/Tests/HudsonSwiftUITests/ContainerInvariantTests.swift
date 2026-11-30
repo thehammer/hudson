@@ -72,6 +72,24 @@ final class ContainerInvariantTests: XCTestCase {
         )
     }
 
+    // MARK: - A tab takes a click anywhere inside it
+
+    // Hit testing cannot be exercised headlessly, so this is pinned by the
+    // source: a plain button is hit only where its label draws, and an
+    // unselected tab's background is clear.
+    func testTheWholeTabIsTheHitArea() throws {
+        let source = try Self.source("TabStrip.swift")
+        let range = try XCTUnwrap(source.range(of: "style.selectedTabBackground"))
+        // The label closure ends at the first closing brace after its
+        // background, so a content shape on the button itself does not count.
+        let end = try XCTUnwrap(source[range.upperBound...].range(of: "}"))
+        let label = source[range.upperBound..<end.lowerBound]
+        XCTAssertTrue(
+            label.filter { !$0.isWhitespace }.contains(".contentShape(Rectangle())"),
+            "the tab's label has no content shape, so only its glyphs take a click"
+        )
+    }
+
     // MARK: -
 
     private static func source(_ name: String, file: StaticString = #filePath) throws -> String {
