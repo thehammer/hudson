@@ -135,6 +135,13 @@ The rule that keeps the layers apart: the `Hudson` target never imports a UI
 framework. A UI framework, design tokens and the translucent-chrome surface
 belong to renderer targets; the binding stays free of all three.
 
+### Open question: the main actor
+
+The `RegionSelection` closures run on the main actor during `body`, but are
+not marked `@MainActor`. The package builds in Swift 5 mode, where that is
+not enforced. Marking them `@MainActor` is a source-breaking change for a
+host that passes non-isolated closures, so decide it before a 1.0.
+
 ## When a binding and the core disagree
 
 The core is the reference and the fixtures are its word. If a binding
