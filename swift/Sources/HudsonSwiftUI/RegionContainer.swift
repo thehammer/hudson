@@ -9,6 +9,7 @@ import Hudson
 /// `SplitExtents`.
 public struct RegionContainer<Pane: View>: View {
     @Environment(\.containerStyle) private var style
+    @Environment(\.isFrontmostPane) private var isFrontmostHere
     #if DEBUG
     // Read only for the DEBUG opacity assert. In release the container does
     // not depend on the whole environment, so an unrelated environment change
@@ -121,12 +122,23 @@ public struct RegionContainer<Pane: View>: View {
             // Every tab's view is built once and kept alive; switching tabs
             // toggles visibility rather than rebuilding, so scroll position
             // and other view state survive a switch.
+            //
+            // Opacity, hit testing and accessibility do not take keyboard
+            // focus from a hidden tab, so each tab's content also learns
+            // whether it is frontmost (`isFrontmostPane`, the AND down the
+            // tree) and is disabled while it is not: a disabled SwiftUI
+            // control cannot hold or receive focus. `disabled` only changes
+            // the environment, never the view's identity, so state survives.
             ZStack {
                 ForEach(tabs, id: \.entry.paneId) { tab in
+                    let isFrontmostTab = tab.entry.paneId == frontmost
+                    let visible = isFrontmostHere && isFrontmostTab
                     recurse(tab.content)
-                        .opacity(tab.entry.paneId == frontmost ? 1 : 0)
-                        .allowsHitTesting(tab.entry.paneId == frontmost)
-                        .accessibilityHidden(tab.entry.paneId != frontmost)
+                        .environment(\.isFrontmostPane, visible)
+                        .disabled(!visible)
+                        .opacity(isFrontmostTab ? 1 : 0)
+                        .allowsHitTesting(isFrontmostTab)
+                        .accessibilityHidden(!isFrontmostTab)
                 }
             }
         }

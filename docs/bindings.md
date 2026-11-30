@@ -135,6 +135,41 @@ The rule that keeps the layers apart: the `Hudson` target never imports a UI
 framework. A UI framework, design tokens and the translucent-chrome surface
 belong to renderer targets; the binding stays free of all three.
 
+### Frontmost panes and the keyboard
+
+A tabbed region keeps every tab's content resident and hides the others with
+opacity, hit testing and accessibility, so scroll position and view state
+survive a switch. None of those resigns keyboard focus. Hudson therefore:
+
+- sets `EnvironmentValues.isFrontmostPane` on each pane's content: `true` for a
+  bare pane and the frontmost tab, `false` inside every hidden tab, however
+  deep (the AND down the tree). It defaults to `true` outside a container;
+- disables a hidden tab's content (`.disabled(true)`), so a hidden SwiftUI
+  control cannot hold or receive focus. `disabled` changes the environment
+  only, so the content is not rebuilt and keeps its state;
+- never moves focus on a re-render.
+
+Hudson cannot reach a platform view. A pane built on an AppKit or UIKit view
+(a terminal, say) manages first responder itself, and that is the host's job.
+The host hears `select(regionPath, paneId)`; when the pane it then shows sees
+`isFrontmostPane` become `true` following a selection, the host's pane takes
+the keyboard if that is what the host wants.
+
+```swift
+struct PlatformBackedPane: View {
+    @Environment(\.isFrontmostPane) private var isFrontmost
+    let model: PaneModel   // host state: holds the platform view, and a
+                           // flag the host's select closure sets on a click
+    var body: some View {
+        PlatformView(model: model)
+            .onChange(of: isFrontmost) { _, now in
+                if !now { model.resignFirstResponder() }
+                else if model.wasJustSelected { model.claimFirstResponder() }
+            }
+    }
+}
+```
+
 ### Open question: the main actor
 
 The `RegionSelection` closures run on the main actor during `body`, but are

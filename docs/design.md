@@ -54,6 +54,7 @@ flowchart TB
 | Shared fixtures: the contract for other implementations | Built (`fixtures/`, checked by `hudson-core`) |
 | Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
 | Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan, render plan, split ratios: divider positions, persistence policy, application audit) | Built (`swift/Sources/Hudson/`) |
+| `isFrontmostPane` environment value and the disabled hidden tab (SwiftUI); first-responder handling for platform views is the host's | Built (`swift/Sources/HudsonSwiftUI/FrontmostPane.swift`) |
 | Split and tab containers (SwiftUI) and their style: system values by default, a host-supplied `ContainerStyle` | Built (`swift/Sources/HudsonSwiftUI/`) |
 | The translucency rule: chrome may be translucent, content stays opaque | Built (asserted in DEBUG) |
 | Split and tab containers (AppKit) | Designed |
@@ -373,6 +374,14 @@ SwiftUI (split and tab containers), and takes its look from a `ContainerStyle`
 whose defaults are the platform's system values. The AppKit containers and the
 full token vocabulary (colour, type, spacing, radius, motion) are designed, not
 built; the component vocabulary comes after them.
+
+Hidden tabs stay resident, so the containers tell each pane whether it is
+frontmost (`isFrontmostPane`, the AND down the tree) and disable a hidden
+tab's content so SwiftUI controls in it cannot hold focus. Giving the keyboard
+to a newly selected pane, and resigning first responder in a pane backed by a
+platform view, are the host's: see [bindings.md](bindings.md). The selected
+tab's background stays inside the tab's own bounds, so it does not reach under
+a title bar; the strip's chrome still does.
 
 The rule that chrome may be translucent while content stays opaque is built:
 `ContainerStyle.chromeBackground` accepts any shape style, and
