@@ -79,6 +79,10 @@ public struct TabStrip: View {
                 selected ? style.selectedTabBackground : Color.clear,
                 ignoresSafeAreaEdges: []
             )
+            // A plain button is hit only where its label draws. An unselected
+            // tab's background is clear, so without this only the label's
+            // glyphs would take a click, not the tab's whole padded area.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
