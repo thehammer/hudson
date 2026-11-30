@@ -3,7 +3,7 @@ import SwiftUI
 /// How the containers look. A host supplies one with `.containerStyle(_:)`;
 /// without one, `.default` draws the platform's own system values, so the
 /// containers have no look of their own.
-public struct ContainerStyle {
+public struct ContainerStyle: Sendable {
 
     /// The hairline between two regions of a split.
     public var dividerColor: Color
@@ -39,7 +39,7 @@ public struct ContainerStyle {
     public init(
         dividerColor: Color = Color.secondary.opacity(0.25),
         dividerThickness: Double = 1,
-        labelFont: Font = .system(size: 13),
+        labelFont: Font = .system(size: 13, weight: .regular),
         selectedLabelFont: Font = .system(size: 13, weight: .semibold),
         labelColor: AnyShapeStyle = AnyShapeStyle(.secondary),
         selectedLabelColor: AnyShapeStyle = AnyShapeStyle(.primary),

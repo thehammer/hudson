@@ -12,7 +12,7 @@ final class ContainerStyleTests: XCTestCase {
     }
 
     func testLabelsAreThirteenPointsAndSemiboldWhenSelected() {
-        XCTAssertEqual(style.labelFont, Font.system(size: 13))
+        XCTAssertEqual(style.labelFont, Font.system(size: 13, weight: .regular))
         XCTAssertEqual(style.selectedLabelFont, Font.system(size: 13, weight: .semibold))
     }
 

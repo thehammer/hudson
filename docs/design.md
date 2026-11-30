@@ -55,7 +55,7 @@ flowchart TB
 | Swift binding, renderer's slice: decode the stored tree (`trees.json`) | Built (`Package.swift`, `swift/`) |
 | Swift binding, renderer's slice: the pure layout decisions (region paths, width class, change classifier, layout plan, tab plan, render plan, split ratios: divider positions, persistence policy, application audit) | Built (`swift/Sources/Hudson/`) |
 | Split and tab containers (SwiftUI) and their style: system values by default, a host-supplied `ContainerStyle` | Built (`swift/Sources/HudsonSwiftUI/`) |
-| The translucency rule: chrome may be translucent, content stays opaque | Built (`ContainerStyle`, asserted in DEBUG) |
+| The translucency rule: chrome may be translucent, content stays opaque | Built (asserted in DEBUG) |
 | Split and tab containers (AppKit) | Designed |
 | Design tokens: the full vocabulary (colour, type, spacing, radius, motion) | Designed |
 | Swift binding, a host's binding. Bindings for other languages | Designed |

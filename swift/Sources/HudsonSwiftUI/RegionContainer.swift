@@ -17,8 +17,8 @@ public struct RegionContainer<Pane: View>: View {
     #endif
 
     public let node: RegionNode
-    public let selection: RegionSelection
-    public let pane: (String) -> Pane
+    let selection: RegionSelection
+    let pane: (String) -> Pane
 
     public init(
         node: RegionNode,
