@@ -14,11 +14,11 @@
           "const": "KeyValueRow"
         },
         "key": {
-          "$ref": "common_types.json#/$defs/DynamicString",
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
           "description": "The key, shown as plain text."
         },
         "value": {
-          "$ref": "common_types.json#/$defs/DynamicString",
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
           "description": "The value, shown as plain text."
         }
       },

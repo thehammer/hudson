@@ -59,7 +59,7 @@ final class InstrumentsCatalogTests: XCTestCase {
         for name in ["key", "value"] {
             let property = try XCTUnwrap(properties[name] as? [String: Any])
             let ref = try XCTUnwrap(property["$ref"] as? String)
-            XCTAssertTrue(ref.hasSuffix("#/$defs/DynamicString"), "\(name) is \(ref)")
+            XCTAssertEqual(ref, "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString", name)
         }
     }
 
