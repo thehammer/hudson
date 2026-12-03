@@ -31,7 +31,7 @@ Early. What exists today:
   renderer, checked against `fixtures/trees.json`, and makes a renderer's pure
   layout decisions from it (layout plan, tab plan, change classification).
 
-Not built yet: the content vocabulary (what a pane can show), reading back what a pane
+Not built yet: a host's use of described interfaces in a pane (designed; only the instruments catalog exists), reading back what a pane
 shows, the shape of a question and human-only answers, and the renderers
 themselves.
 

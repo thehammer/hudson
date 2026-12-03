@@ -20,6 +20,8 @@ crates/hudson-core/     The core. Pure: no I/O, threads or clock.
   tests/placement.rs    Every placement guarantee as a test, with a toy host
   tests/fixtures.rs     Runs fixtures/ through the core; HUDSON_BLESS=1 regenerates
 fixtures/               The contract for other implementations, as JSON (README.md)
+catalogs/               Catalogs of generic components for a described interface (README.md)
+  instruments/v1/catalog.json  The instruments catalog: KeyValueRow
 Package.swift           The Swift package, at the root so it can be found by URL
 swift/Sources/Hudson/   The Swift binding: Foundation only
   Tree.swift            Decodes the stored tree

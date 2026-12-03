@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/thehammer/hudson/catalogs/instruments/v1/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Hudson Instruments Catalog",
+  "description": "Generic components for a described interface in a pane, beyond the A2UI basic catalog.",
+  "catalogId": "https://github.com/thehammer/hudson/catalogs/instruments/v1/catalog.json",
+  "components": {
+    "KeyValueRow": {
+      "type": "object",
+      "description": "One key and its value, side by side, as plain text: the key in a narrow column aligned to its trailing edge, the value filling the rest and wrapping. Neither string is interpreted: no markdown, no links, no images. It has no action and fetches nothing.",
+      "properties": {
+        "component": {
+          "const": "KeyValueRow"
+        },
+        "key": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The key, shown as plain text."
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The value, shown as plain text."
+        }
+      },
+      "required": ["component", "key", "value"]
+    }
+  },
+  "functions": {},
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/KeyValueRow"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    }
+  }
+}
