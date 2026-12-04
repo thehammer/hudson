@@ -63,6 +63,31 @@ final class InstrumentsCatalogTests: XCTestCase {
         }
     }
 
+    func testEveryAnyComponentRefNamesAComponentAndEveryComponentIsReferenced() throws {
+        let c = try catalog()
+        let components = try XCTUnwrap(c["components"] as? [String: Any])
+        let defs = try XCTUnwrap(c["$defs"] as? [String: Any])
+        let anyComponent = try XCTUnwrap(defs["anyComponent"] as? [String: Any])
+        let oneOf = try XCTUnwrap(anyComponent["oneOf"] as? [[String: Any]])
+        let prefix = "#/components/"
+        var referenced = Set<String>()
+        for entry in oneOf {
+            let ref = try XCTUnwrap(entry["$ref"] as? String)
+            XCTAssertTrue(ref.hasPrefix(prefix), ref)
+            let name = String(ref.dropFirst(prefix.count))
+            XCTAssertNotNil(components[name], "\(ref) names no component")
+            referenced.insert(name)
+        }
+        XCTAssertEqual(referenced, Set(components.keys))
+        XCTAssertEqual(oneOf.count, components.count)
+    }
+
+    func testKeyValueRowSaysItsValuesArePlainTextWithNoMarkdownLinksOrImages() throws {
+        let description = try XCTUnwrap(try keyValueRow()["description"] as? String)
+        XCTAssertTrue(description.contains("plain text"))
+        XCTAssertTrue(description.contains("no markdown, no links, no images"))
+    }
+
     func testTheCatalogDefinesNoFunctions() throws {
         let functions = try XCTUnwrap(try catalog()["functions"] as? [String: Any])
         XCTAssertTrue(functions.isEmpty)

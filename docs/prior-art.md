@@ -117,10 +117,10 @@ system Hudson is being extracted from.
 - **For content, adopt a described-interface vocabulary.** Hudson's roadmap
   has a component vocabulary still to design. A2UI already is one, with
   renderers for web and native toolkits, a catalog model that matches
-  Hudson's stance, and more people working on it than Hudson will have. The
-  default should be to carry A2UI in a pane, and to design a vocabulary of
-  Hudson's own only if that proves not to fit. [content.md](content.md) is
-  the evaluation that followed.
+  Hudson's stance, and more people working on it than Hudson will have. This
+  is decided: a pane carries an A2UI described interface, and Hudson designs
+  no vocabulary of its own. [content.md](content.md) has the decision, with
+  the evaluation that preceded it kept as background.
 - **For interface the host did not write, a pane kind that holds an MCP
   App.** Hudson's design already has "native panes" the protocol places but
   does not draw. A sandboxed MCP App is one of those wherever a web view

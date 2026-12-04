@@ -46,7 +46,7 @@ flowchart TB
 | Placement into named regions (`place`), its rules as data, applying a placement | Built (`hudson-core::placement`) |
 | Layouts written by hand (`LayoutNode`), converted to a tree | Built (`hudson-core::layout`) |
 | Content: a pane carries an A2UI described interface; binding and trust rules | Designed ([content.md](content.md)) |
-| Content: the instruments catalog, as a definition (one component, `KeyValueRow`) | Built (`catalogs/instruments/v1`) |
+| Content: the instruments catalog, as a definition only (one component, `KeyValueRow`; no renderer here implements it) | Defined (`catalogs/instruments/v1`) |
 | Observe: what each renderer reports it drew, compared with the tree | Built (`hudson-core::observe`) |
 | Observe: per described interface, the version a renderer drew and its error count | Designed |
 | Observe: reading back what a pane shows, with sensitive text withheld | Designed |
@@ -62,6 +62,8 @@ flowchart TB
 | Split and tab containers (AppKit) | Designed |
 | Design tokens: the full vocabulary (colour, type, spacing, radius, motion) | Designed |
 | Swift binding, a host's binding. Bindings for other languages | Designed |
+*Defined* means the definition ships in this repository (data) and no renderer
+here implements it.
 
 ## Concepts
 
@@ -269,9 +271,10 @@ hooks.
 
 - **The binding and the trust rules: Designed.** A host implements them;
   Hudson has no code for them.
-- **The instruments catalog: Built**, as a definition only
+- **The instruments catalog: Defined**, as a definition only
   (`catalogs/instruments/v1`, one component, `KeyValueRow`). A catalog is
-  data that renderers implement; no Rust or Swift code in Hudson uses A2UI.
+  data that renderers implement; Hudson ships the definition and no renderer
+  here implements it, and no Rust or Swift code in Hudson uses A2UI.
 - **Native panes: Designed.** Some things do not fit a described interface:
   long selectable text (documents, code, diffs, conversations), a terminal, a
   video player, a 3D view, an editor. The protocol places and describes these;
@@ -429,7 +432,7 @@ default to `nil`, so no translucent chrome is on by default.
    of observe (what each renderer drew) and the bookkeeping of ask are done.
    Content has moved from open question to decision: a pane carries an A2UI
    described interface, with its binding, trust rules and observe extension
-   written down (designed) and the instruments catalog defined (built, one
-   component). What remains is a host implementing them.
+   written down (designed) and the instruments catalog defined (definition
+   only, one component). What remains is a host implementing them.
 
 Each step is extracted from a running system and leaves it at parity.
