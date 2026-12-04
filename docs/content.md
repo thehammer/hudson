@@ -1,4 +1,138 @@
-# Content: should a pane carry A2UI?
+# Content: a pane carries a described interface
+
+## Decision
+
+Decided 2026-12-03. The trial has run: **a pane carries an A2UI v1.0
+described interface.** Hudson does not ship or require a renderer for
+described interfaces; a host renders them with whatever A2UI renderer it
+chooses, subject to the trust rules below. Hudson does not design a content
+vocabulary of its own. It defines the binding, the trust rules and a catalog
+of generic components ([catalogs/](../catalogs/README.md)).
+
+- **What stays native.** Long text that must stay selectable (documents,
+  code, diffs, conversations) and terminals are native panes, not described
+  interfaces.
+- **Approvals and decisions never go through a described interface.** A host
+  never asks a person, inside a pane, to decide something on an agent's
+  behalf or to grant a permission (rule 6).
+
+The binding and the trust rules follow. The evaluation the decision rests on
+is kept at the end.
+
+## A pane and its described interface
+
+### Words
+
+- **Surface:** one screen's layout (unchanged).
+- **Pane:** a leaf of that layout.
+- **Described interface:** one A2UI tree, its components and its data model.
+  A2UI's own messages call it a surface; Hudson's prose never does.
+- **Author:** who sent it: the host itself (first-party) or an agent
+  (third-party).
+- **Intent:** a named action a described interface sends back. A name, never
+  a call.
+- **Frame:** the host-drawn border and label around third-party content.
+- **Catalog:** A2UI's set of components and functions a described interface
+  may name.
+
+### The binding
+
+A pane holds at most one described interface.
+
+### The principle
+
+Third-party interface can inform; it cannot instruct. Authorship is decided
+by the path content arrived on, never by anything in the message. When the
+host builds the structure from data an agent supplied (mixed authorship), the
+structure follows the host's rules and every string follows the agent's.
+
+### Trust rules
+
+These are generic; a host maps its own names on. A host may be stricter.
+
+1. **Nothing is fetched because of a described interface:** no image, font,
+   media, stylesheet or link preview, by rendering, tapping or scrolling.
+   Agents may not show images; a host may show only images it ships.
+2. **Agent text is text.** It is shown as written; markdown images never
+   load; links follow rule 5. A host may be stricter (no link tappable at
+   all).
+3. **A closed allowlist of components and functions per author.** Anything
+   outside it is refused whole when sent, not drawn with holes. Dropping
+   unknown parts is kept only for a newer component reaching an older
+   renderer. The only ways out of a described interface are an intent (rule
+   4) and an `https:` link opened on a tap through the host's own link
+   handling (rule 5); any function with an effect outside the described
+   interface is not allowed. Components that load remote media (images, video,
+   audio) are left off an agent's list because they load content nobody
+   vetted, and media can autoplay. A modal is left off because it can cover
+   the pane and pass for a system sheet. A component added to a catalog is for
+   the host's own interfaces only, unless its catalog entry says agents may
+   use it.
+4. **An intent is a name returned to the host, never a call.** It carries its
+   name, the pane, the component and only the values the described interface
+   declared for it. It is delivered to its author as a notice, never as the
+   person's message. For an unknown intent nothing happens, the control shows
+   it was not accepted, and the author is told. An intent from a host-authored
+   described interface is carried out by the host only if it is one of the
+   host's own closed set. An intent is not consent.
+5. **Links open only on a tap, only `https:`,** with the destination's host
+   visible before the tap.
+6. **Third-party content is always framed by the host,** with a label naming
+   its real author; the frame cannot be hidden, covered, restyled or scrolled
+   away. A host never asks a person, inside a pane, to decide something on an
+   agent's behalf or to grant a permission. Approvals and decisions appear
+   only in the host's own interface; anything inside a pane that looks like an
+   approval is not one. A person's own actions on a host-authored interface
+   (the host's own controls) are not covered by this rule.
+7. **Audience is the stricter of the pane's surface and the author's.** It is
+   judged when sent, kept with every stored or replayed copy and never
+   relaxed later. An author may mark its described interface more restricted,
+   which tightens the audience; nothing an agent sends can loosen it. Every
+   described interface counts as personal, so none reaches a shared-room
+   display.
+8. **Refusals are named, at the author, before anything is drawn.** The pane
+   keeps its last good state. Authors read a name literally, so each means
+   one thing. A host may add names of its own.
+   - `disallowed_component`: the described interface names a component or
+     function that is not on the allowlist for its author (rule 3).
+   - `remote_image`: it asks for an image that would be fetched, or that the
+     host does not ship (rule 1).
+   - `too_large`: it is over a limit the host states.
+9. **What the person types stays on the device until submitted,** then goes
+   only to the authoring agent inside a notice. Text being typed is not sent
+   keystroke by keystroke, is not replayed to other devices and is not kept by
+   the host. No secret-entry field exists, and an agent must not ask for
+   passwords, tokens, keys or other secrets, in any field.
+
+### The frame
+
+For third-party content a renderer must draw the frame (rule 6) around the
+pane's content, outside anything the content can reach. Its label and look
+are the host's.
+
+### Replay
+
+The host holds the current state of each described interface (its components
+and its data model) and gives a newly attached renderer that state, never the
+history of updates. A bound text field's in-progress value is not part of the
+held state: only a submitted value travels, and only to the author. A renderer
+may skip intermediate states and converges on the latest. A host states its
+own limits and refuses over them by name (rule 8).
+
+### Style hooks
+
+The basic catalog draws its own card, button and text field. A renderer
+restyles them through the renderer's style hooks, or by registering its own
+implementation under the same component name and schema. That changes the
+look, never the meaning.
+
+---
+
+## The evaluation (the record)
+
+Written before the decision above and kept as written, with one note added:
+the trial it asks for (item 4 of the recommendation) has since been run, and
+the decision is above. What follows is background, not the current position.
 
 An evaluation, with a recommendation. Hudson's roadmap has a content
 vocabulary still to design (what a pane can show). [prior-art.md](prior-art.md)

@@ -31,16 +31,18 @@ Early. What exists today:
   renderer, checked against `fixtures/trees.json`, and makes a renderer's pure
   layout decisions from it (layout plan, tab plan, change classification).
 
-Not built yet: the content vocabulary (what a pane can show), reading back what a pane
-shows, the shape of a question and human-only answers, and the renderers
-themselves.
+Not built yet: a host's use of described interfaces in a pane (designed; only
+the instruments catalog's definition exists), reading back what a pane shows,
+the shape of a question and human-only answers, and the renderers themselves.
 
 [docs/vision.md](docs/vision.md) is the why. [docs/design.md](docs/design.md)
 is the how, with what is built, what is designed and the roadmap.
 [docs/bindings.md](docs/bindings.md) is for whoever writes an implementation
 in another language. [docs/prior-art.md](docs/prior-art.md) is what else
 exists and what Hudson should reuse. [docs/content.md](docs/content.md)
-evaluates one of those for what a pane shows.
+records the decision on what a pane shows (it carries an A2UI described
+interface) and the rules that go with it, with the evaluation kept as
+background.
 
 ## Ideas
 

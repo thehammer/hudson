@@ -45,8 +45,10 @@ flowchart TB
 | Region operations on the tree: find, build, replace, remove, insert beside | Built (`hudson-core::tree`) |
 | Placement into named regions (`place`), its rules as data, applying a placement | Built (`hudson-core::placement`) |
 | Layouts written by hand (`LayoutNode`), converted to a tree | Built (`hudson-core::layout`) |
-| Content vocabulary: what a pane can show | Designed |
+| Content: a pane carries an A2UI described interface; binding and trust rules | Designed ([content.md](content.md)) |
+| Content: the instruments catalog, as a definition only (one component, `KeyValueRow`; no renderer here implements it) | Defined (`catalogs/instruments/v1`) |
 | Observe: what each renderer reports it drew, compared with the tree | Built (`hudson-core::observe`) |
+| Observe: per described interface, the version a renderer drew and its error count | Designed |
 | Observe: reading back what a pane shows, with sensitive text withheld | Designed |
 | Ask: which question is open on a surface, what waits, what resolved | Built (`hudson-core::ask`) |
 | Ask: the question's shape (kind, options and consequences), human-only answers | Designed |
@@ -60,6 +62,8 @@ flowchart TB
 | Split and tab containers (AppKit) | Designed |
 | Design tokens: the full vocabulary (colour, type, spacing, radius, motion) | Designed |
 | Swift binding, a host's binding. Bindings for other languages | Designed |
+*Defined* means the definition ships in this repository (data) and no renderer
+here implements it.
 
 ## Concepts
 
@@ -255,27 +259,30 @@ own, before any tree is built.
 
 A **named layout** is a host's own wrapper around this node: a name, the
 tree, and whatever else its layouts carry, such as what feeds each pane.
-That wrapper stays with the host until the content vocabulary exists.
+That wrapper stays with the host.
 
-## Content (designed)
+## Content
 
-What a pane shows is separate from where it is. The design has three parts.
+What a pane shows is separate from where it is. The decision, taken after a
+spike, is to carry an A2UI v1.0 described interface in a pane rather than
+design a vocabulary of Hudson's own. [content.md](content.md) has the
+decision, the binding, the nine trust rules, the frame, replay and style
+hooks.
 
-**Open question.** [content.md](content.md) evaluates carrying an existing
-described-interface format (A2UI) in a pane and recommends it, subject to a
-spike, in place of designing a vocabulary here. Until that is decided, the
-first part below is the fallback, not the plan.
-
-- **A component vocabulary.** A small set of typed components (text, number,
-  status, image, list, table, and layout primitives such as stack, row and
-  grid), each with a declared input contract, composed as data. A renderer
-  implements the vocabulary once; an agent or a host composes from it.
-- **Bindings.** A pane can be bound to a source the host keeps fresh, so it
-  repaints without an agent turn and survives a restart.
-- **Native panes.** Some things do not fit a vocabulary: a terminal, a video
-  player, a 3D view, an editor. The protocol places and describes these; the
-  host's own renderer draws them, and media flows directly, not through
+- **The binding and the trust rules: Designed.** A host implements them;
+  Hudson has no code for them.
+- **The instruments catalog: Defined**, as a definition only
+  (`catalogs/instruments/v1`, one component, `KeyValueRow`). A catalog is
+  data that renderers implement; Hudson ships the definition and no renderer
+  here implements it, and no Rust or Swift code in Hudson uses A2UI.
+- **Native panes: Designed.** Some things do not fit a described interface:
+  long selectable text (documents, code, diffs, conversations), a terminal, a
+  video player, a 3D view, an editor. The protocol places and describes these;
+  the host's own renderer draws them, and media flows directly, not through
   Hudson.
+- **Bindings to a source: Designed.** A pane can be bound to a source the
+  host keeps fresh, so it repaints without an agent turn and survives a
+  restart.
 
 ## Observe
 
@@ -299,6 +306,12 @@ and what is extra, and whether every renderer agrees.
 - **No clock.** A report carries the renderer's own stamp, of whatever type
   the host uses; the host works out its age. Reports live in memory only: one
   that outlived its host would claim something nobody can still vouch for.
+
+**Designed: a described interface's report.** For each pane holding a
+described interface, a renderer reports the version it drew and its error
+count. A pane counts as drawn only when that version was applied to a
+materialised pane with no renderer error for it. With no report the pane is
+unknown, never drawn. `hudson-core`'s observe types do not carry this yet.
 
 Still designed: reading back what a pane *shows* (its binding and content),
 where sensitive text is withheld and the answer says a pane exists and what
@@ -373,7 +386,7 @@ The first renderer is built: `HudsonSwiftUI` draws a layout plan's regions in
 SwiftUI (split and tab containers), and takes its look from a `ContainerStyle`
 whose defaults are the platform's system values. The AppKit containers and the
 full token vocabulary (colour, type, spacing, radius, motion) are designed, not
-built; the component vocabulary comes after them.
+built; described interfaces (see Content) come after them.
 
 Hidden tabs stay resident, so the containers tell each pane whether it is
 frontmost (`isFrontmostPane`, the AND down the tree) and disable a hidden
@@ -417,5 +430,9 @@ default to `nil`, so no translucent chrome is on by default.
 5. **Content and ask**, the rest of observe, and with them surface profiles
    and the audience rule. A second host adopts Hudson here. The first part
    of observe (what each renderer drew) and the bookkeeping of ask are done.
+   Content has moved from open question to decision: a pane carries an A2UI
+   described interface, with its binding, trust rules and observe extension
+   written down (designed) and the instruments catalog defined (definition
+   only, one component). What remains is a host implementing them.
 
 Each step is extracted from a running system and leaves it at parity.
