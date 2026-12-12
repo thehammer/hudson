@@ -67,8 +67,8 @@ starts agents, keeps their conversations and decides what they may touch. The
 host attaches surfaces to its sessions and sets the rules for each one.
 
 This split is what lets one display model serve very different hosts: one
-that runs coding agents on a workstation, one that runs a household's agents
-on a home server. Each maps its own words onto Hudson's at its edge, and
+that runs coding agents on a workstation, one that runs everyday assistant
+agents on a small always-on server. Each maps its own words onto Hudson's at its edge, and
 Hudson learns nothing about either.
 
 ## One model, many displays
@@ -81,7 +81,7 @@ near the person.
 | Desk | Pointer and keyboard | Dense work: many panes, long sessions |
 | Phone | Touch | Glancing, answering, approving |
 | Tablet | Touch | Reading and reviewing |
-| Wall panel | Touch, at arm's length | A shared room's view; a household's board |
+| Wall panel | Touch, at arm's length | A shared room's view; a team's board |
 | Television | A remote; no pointer | Ambient: arranged by agents, watched by people |
 
 A surface declares what it is, and agents compose against that:

@@ -215,7 +215,7 @@ host:
 
 **Composed content** is cards, lists, forms, status tiles, dashboards: small
 pieces arranged from typed values. This is what the basic catalog is for.
-A host whose panes are mostly this (a household dashboard of cards, each a
+A host whose panes are mostly this (a status dashboard of cards, each a
 few typed fields with live updates) could express nearly all of it in the
 basic catalog plus a handful of custom components for things like gauges
 and signal bars. Its live updates map onto `updateDataModel` directly. A
